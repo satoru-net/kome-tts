@@ -29,6 +29,6 @@ Irodori-TTS v4.1-Small by Aratako (MIT), and its readings and accents come from 
 naist-jdic, UniDic and Open JTalk under BSD-3-Clause).
 
 The page for browsers also lets people hear mame-tts and chibi-tts beside kome-tts. For that it serves, unchanged and with
-their licenses, mame-tts's src and models, the npm package chibi-runtime 0.6.0 (parts tts and yomi) and chibi-tts-int4.gguf.
+their licenses, mame-tts's src and models, the npm package chibi-runtime 0.6.0 (parts tts and yomi; its .mjs files are renamed to .js for the server) and chibi-tts-int4.gguf.
 
 The sentences used to make and test the corrections (Japanese Wikipedia, JSUT, the ITA corpus, JKYB) are not included.

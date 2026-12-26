@@ -49,7 +49,7 @@ const REF = {
     return s => m.speak(s, { voice: "mio" }).audio.map(x => Math.max(-1, Math.min(1, x * 1.6)));   // as loud as kome-tts, which makes the same voice 1.6 times louder
   },
   async chibi() {
-    const [tts, yomi, model, words] = await Promise.all([import("./ref/chibi/js/tts.mjs"), import("./ref/chibi/js/yomi.mjs"), bytes("ref/chibi/chibi-tts-int4.gguf"), bytes("ref/chibi/words.tsv")]);
+    const [tts, yomi, model, words] = await Promise.all([import("./ref/chibi/js/tts.js"), import("./ref/chibi/js/yomi.js"), bytes("ref/chibi/chibi-tts-int4.gguf"), bytes("ref/chibi/words.tsv")]);
     const c = await tts.load(model, { reader: await yomi.load(reader, { words: new TextDecoder().decode(words) }) });
     return s => c.speak(s, { voice: "mio" }).audio;
   },
