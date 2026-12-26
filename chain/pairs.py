@@ -1,7 +1,7 @@
 """Sentences read by the iPhone's tokenizer (simulator) and by the released model, word by word -> data/fix/NAME.jsonl
 Each line: [text, [[surface, system reading, what the model reads there ("" where the same, null where unclear)], ...], the model's reading]"""
 import gzip, json, os, random, sys, time
-R = os.path.expanduser("~/jmini-tts/")
+R = os.path.expanduser("~/kome-tts/")
 os.environ.setdefault("OSTOK", R + "ios/sim/run.sh")
 sys.path.insert(0, R + "chain")
 import difflib

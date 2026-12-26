@@ -1,6 +1,6 @@
-//! jmini-tts "text" [out.wav]      one file, everything inside; on Windows the system reads the kanji.
-//! jmini-tts --lines < sentences   the reading of each line, for checks
-//! jmini-tts --words words.txt     the same with the words of another reader (one line a call, surface US kana, joined by RS)
+//! kome-tts "text" [out.wav]      one file, everything inside; on Windows the system reads the kanji.
+//! kome-tts --lines < sentences   the reading of each line, for checks
+//! kome-tts --words words.txt     the same with the words of another reader (one line a call, surface US kana, joined by RS)
 use chibi_mini::{sentences, text, unpack, Mini};
 use std::io::{BufRead, Write};
 
@@ -64,7 +64,7 @@ fn main() {
         }
         return;
     }
-    let Some(t) = a.first() else { println!("jmini-tts \"読む文\" [out.wav]"); return };
+    let Some(t) = a.first() else { println!("kome-tts \"読む文\" [out.wav]"); return };
     let start = std::time::Instant::now();
     let mut pcm: Vec<f32> = vec![];
     for s in sentences(t) {

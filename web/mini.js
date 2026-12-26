@@ -1,4 +1,4 @@
-// jmini-tts in the browser (and Node): kana with 1.7 MB in all, kanji after a reading model is loaded.
+// kome-tts in the browser (and Node): kana with 1.7 MB in all, kanji after a reading model is loaded.
 const enc = new TextEncoder(), dec = new TextDecoder();
 const cutter = globalThis.Intl?.Segmenter ? new Intl.Segmenter("ja", { granularity: "word" }) : null;
 

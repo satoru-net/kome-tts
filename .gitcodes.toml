@@ -1,4 +1,4 @@
-title = "jmini-tts"
-summary = "約301KBのデータで話す、日本語だけの音声合成（試作）"
+title = "kome-tts"
+summary = "米粒サイズ、約301KBのデータで話す、日本語だけの音声合成（試作）"
 description = "日本語だけの小さな音声合成。漢字の読みはOSの標準機能の辞書を利用し、アクセントは自作の小さなモデル、声は mame-tts のモデルを使う。通信なし。"
 license = "Apache License 2.0"

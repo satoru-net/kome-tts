@@ -1,6 +1,6 @@
 """The whole small way: system reading + rules -> accent.bin -> voice.bin. usage: speak.py  (renders the 15 sentences)"""
 import os,sys,re,time
-sys.path[:0]=[os.path.expanduser("~/jmini-tts/voice"),os.path.dirname(os.path.abspath(__file__))]
+sys.path[:0]=[os.path.expanduser("~/kome-tts/voice"),os.path.dirname(os.path.abspath(__file__))]
 import front as FR
 from vnet import *
 import net4 as AN; from decode import decode; from ending import polite

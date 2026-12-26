@@ -1,7 +1,7 @@
 """Tables of corrections side by side with the iPhone's tokenizer: usage tables_score.py NAME=fix.json ...
 JSUT, ITA and the half of JKYB that remake.py never saw have readings by people; the 6,000 Wikipedia sentences have the released model's."""
 import json, os, sys
-R = os.path.expanduser("~/jmini-tts/")
+R = os.path.expanduser("~/kome-tts/")
 os.environ.setdefault("OSTOK", R + "ios/sim/run.sh")
 sys.path.insert(0, R + "chain")
 import front as FR

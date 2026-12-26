@@ -1,6 +1,6 @@
 """Text -> words with their readings: the system's tokenizer, with numbers, English and frequent mistakes put right."""
 import os,sys,re,json
-sys.path[:0]=[os.path.expanduser("~/jmini-tts/accent"),os.path.dirname(os.path.abspath(__file__))]
+sys.path[:0]=[os.path.expanduser("~/kome-tts/accent"),os.path.dirname(os.path.abspath(__file__))]
 import feat; from feat import norm,tokens
 import numbers_ja as N, kanji_ja
 KANJI=True

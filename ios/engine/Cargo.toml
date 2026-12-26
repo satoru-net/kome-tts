@@ -21,7 +21,7 @@ windows = { version = "0.62", features = ["Globalization", "Foundation_Collectio
 base64 = "0.22"
 
 [[bin]]
-name = "jmini-tts"
+name = "kome-tts"
 path = "src/main.rs"
 
 [profile.release]

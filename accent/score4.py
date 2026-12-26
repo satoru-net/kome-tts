@@ -1,7 +1,7 @@
 """JSUT accents with the words as each system cuts them. usage: score4.py words | score4.py NAME ... (accent/NAME.bin)"""
 import sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-R=os.path.expanduser("~/jmini-tts/"); rows=[json.loads(l) for l in open(R+"data/eval/jsut.jsonl")]
+R=os.path.expanduser("~/kome-tts/"); rows=[json.loads(l) for l in open(R+"data/eval/jsut.jsonl")]
 if sys.argv[1]=="words":
     sys.path.insert(0,R+"chain"); import front as FR
     json.dump(FR.words([r["text"] for r in rows],False),open(f"{R}data/jsut-words-{sys.argv[2]}.json","w"),ensure_ascii=False); sys.exit()

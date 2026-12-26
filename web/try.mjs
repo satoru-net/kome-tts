@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import { open } from "./mini.js";
-const v = await open(new Uint8Array(fs.readFileSync(new URL("./target/wasm32-unknown-unknown/release/jmini_web.wasm", import.meta.url))));
+const v = await open(new Uint8Array(fs.readFileSync(new URL("./target/wasm32-unknown-unknown/release/kome_web.wasm", import.meta.url))));
 const kana = ["はじめまして。わたしは、とてもちいさなおんせいごうせいです。", "こんにちは。きょうはいいてんきですね。", "なにをおてつだいしましょうか？", "ひらがなだけでも、ちゃんとよめますか？", "さくらのはながさきました。", "5かいのかいぎしつ、1200えんです。"];
 const kanji = ["はじめまして。私は、とても小さな音声合成です。", "こんにちは。今日はいい天気ですね。", "何をお手伝いしましょうか？", "ひらがなだけでも、ちゃんと読めますか？", "桜の花が咲きました。", "5階の会議室、1200円です。"];
 const run = list => { let s = 0; const t0 = performance.now(), out = []; for (const l of list) { const r = v.sentences(l).map(x => v.say(x)); r.forEach(x => s += x.pcm.length / 24000); out.push(r.map(x => x.reading).join("  ")); } return [out, s, (performance.now() - t0) / 1000]; };

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>jmini-tts：約301KBで話す日本語音声合成</title>
+<title>kome-tts：約301KBで話す日本語音声合成</title>
 <meta name="description" content="漢字の読みにOSの標準機能の辞書を利用し、約301KBのデータで話す日本語だけの音声合成（試作）。音声サンプルとソースコード。">
 <style>
 :root{color-scheme:light dark;--bg:#fbfaf7;--ink:#24211c;--dim:#6a6459;--line:#ddd7ca;--link:#0b5c8a}
@@ -37,8 +37,8 @@ button:disabled{opacity:.5;cursor:default}
 </head>
 <body>
 <main>
-<h1>約301KBで話す、日本語の音声合成</h1>
-<p>jmini-tts は、文章を声にする、日本語だけの小さなプログラムの試作です。漢字の読みはOSの標準機能の辞書を利用します。端末の中だけで動き、通信はしません。</p>
+<h1>米粒サイズの日本語音声合成</h1>
+<p>kome-tts（米）は、約301KBのデータで文章を声にする、日本語だけの小さなプログラムの試作です。以前の名前は jmini-tts です。漢字の読みはOSの標準機能の辞書を利用します。端末の中だけで動き、通信はしません。</p>
 <p class="dim">mame-tts と chibi-tts をもとにした非公式の派生版です。声は mame-tts のモデルです。どちらの作者による公認のものでもありません。</p>
 <p><a href="source/">ソースコードと説明を見る</a></p>
 
@@ -67,13 +67,13 @@ button:disabled{opacity:.5;cursor:default}
 <h2>考え方</h2>
 <p>漢字の読みは覚える量が多く、小さくするほど間違いが増えます。OSには初めから大きな辞書が入っているので、読みはOSに任せ、アクセントだけを自作の小さなモデルで決めます。声は、公開されている mame-tts のモデルを使わせてもらいました。</p>
 <table class="cmp">
-<tr><td></td><th scope="col">jmini-tts</th><th scope="col">mame-tts<br>（英語を除く）</th></tr>
+<tr><td></td><th scope="col">kome-tts</th><th scope="col">mame-tts<br>（英語を除く）</th></tr>
 <tr><th scope="row">データの大きさ</th><td>301 KB</td><td>387 KB</td></tr>
 <tr><th scope="row">読みが正しい文（1,000文中）</th><td>817</td><td>796</td></tr>
 <tr><th scope="row">アクセントの一致</th><td>83.9%</td><td>80.8%</td></tr>
 </table>
-<p class="dim">大きさは、同じ方法で圧縮したときのもの。圧縮しないと356 KBと455 KBです。正しさは、jmini-tts はiPhoneの読みで、どちらも同じ採点プログラムで測りました。</p>
-<p>その代わり、jmini-tts は漢字の読みの機能があるOSでしか動きません。<a href="https://github.com/shunmoridev/mame-tts">mame-tts</a> は読みも英語も自分で持ち、ブラウザだけで動きます。ブラウザで使うなら mame-tts が向いています。</p>
+<p class="dim">大きさは、同じ方法で圧縮したときのもの。圧縮しないと356 KBと455 KBです。正しさは、kome-tts はiPhoneの読みで、どちらも同じ採点プログラムで測りました。</p>
+<p>その代わり、kome-tts は漢字の読みの機能があるOSでしか動きません。<a href="https://github.com/shunmoridev/mame-tts">mame-tts</a> は読みも英語も自分で持ち、ブラウザだけで動きます。ブラウザで使うなら mame-tts が向いています。</p>
 
 <h2>小さくした方法</h2>
 <dl>

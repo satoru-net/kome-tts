@@ -2,7 +2,7 @@
 usage: remake.py OUT.json [compressed bytes allowed]"""
 import json, lzma, os, sys, time
 from collections import Counter, defaultdict
-R = os.path.expanduser("~/jmini-tts/")
+R = os.path.expanduser("~/kome-tts/")
 LIMIT = int(sys.argv[2]) if len(sys.argv) > 2 else 30000
 
 

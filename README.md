@@ -1,12 +1,14 @@
-# jmini-tts
+# kome-tts
 
-**約301KBのデータで話す、日本語だけの音声合成**（試作）。
+**米粒サイズの日本語音声合成。約301KBのデータで話します**（試作）。
 
 漢字の読みはOSの標準機能の辞書を利用します。アクセントは自作の小さなモデル、声は [mame-tts](https://github.com/shunmoridev/mame-tts) のモデルです。端末の中だけで動き、通信はしません。
 
 mame-tts と chibi-tts をもとにした非公式の派生版です。どちらの作者が作ったものでも、公認のものでもありません。
 
-**[音声サンプルを聞く](https://git.satoru.net/jmini-tts/)**
+名前は「米（こめ）」から。Irodori-TTS（彩り）、chibi-tts（ちび）、mame-tts（豆）と続いてきた小さな声の、次の一粒です。以前の名前は jmini-tts です。
+
+**[音声サンプルを聞く](https://git.satoru.net/kome-tts/)**
 
 ## 特徴
 
@@ -38,20 +40,21 @@ mame-tts と chibi-tts をもとにした非公式の派生版です。どちら
 
 日本語の部分だけを、同じ条件で比べるとこうなります。
 
-| | jmini-tts | mame-tts（英語を除く） |
+| | kome-tts | mame-tts（英語を除く） |
 |---|---:|---:|
 | 声 | 201.7 KB | 201.7 KB（同じもの） |
 | 読みとアクセント | 153.8 KB | 252.8 KB |
 | **そのままの合計** | **355.6 KB** | **454.5 KB** |
 | **同じ方法で圧縮した合計** | **300.9 KB** | **387.0 KB** |
 
-その代わり、jmini-tts は漢字の読みの機能があるOSでしか動きません。mame-tts は、読みも英語も自分で持ち、ブラウザとNode.jsだけで動きます。**ブラウザで使うなら mame-tts が向いています。**
+その代わり、kome-tts は漢字の読みの機能があるOSでしか動きません。mame-tts は、読みも英語も自分で持ち、ブラウザとNode.jsだけで動きます。**ブラウザで使うなら mame-tts が向いています。**
 
 ## 系譜
 
 ```
+Irodori-TTS（お手本の声） ─→ chibi-tts
 tiny-voca ─→ chibi-tts ─→ chibi-tts-looped-cnn（mame-tts の声）─┐
-Haqumei ──→ chibi-yomi ─→ アクセントのモデル（自作） ───────────┼─→ jmini-tts
+Haqumei ──→ chibi-yomi ─→ アクセントのモデル（自作） ───────────┼─→ kome-tts
               OSの標準機能の辞書（漢字の読み） ─────────────────┘
 ```
 
@@ -77,8 +80,8 @@ Haqumei ──→ chibi-yomi ─→ アクセントのモデル（自作） ─�
 Rust（1.95で確認）が要ります。
 
 ```sh
-git clone https://git.satoru.net/jmini-tts/source/jmini-tts.git ~/jmini-tts
-cd ~/jmini-tts/ios/engine
+git clone https://git.satoru.net/kome-tts/source/kome-tts.git ~/kome-tts
+cd ~/kome-tts/ios/engine
 ```
 
 ### Mac
@@ -109,11 +112,11 @@ Macで [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) を使って、1つ�
 ```sh
 rustup target add aarch64-pc-windows-gnullvm
 CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_LINKER=aarch64-w64-mingw32-clang RUSTFLAGS="-C target-feature=+crt-static" \
-  cargo build --release --target aarch64-pc-windows-gnullvm --bin jmini-tts
+  cargo build --release --target aarch64-pc-windows-gnullvm --bin kome-tts
 ```
 
 ```
-jmini-tts.exe "今日はいい天気ですね。" out.wav
+kome-tts.exe "今日はいい天気ですね。" out.wav
 ```
 
 ### ブラウザ
@@ -121,7 +124,7 @@ jmini-tts.exe "今日はいい天気ですね。" out.wav
 ブラウザのプログラムからは、OSの漢字の読みの機能を呼べません。`web/` の版は、漢字の読みに chibi-yomi（6.8MB）を足して動かします。
 
 ```sh
-cd ~/jmini-tts/web
+cd ~/kome-tts/web
 rustup target add wasm32-unknown-unknown
 RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target wasm32-unknown-unknown
 ```
@@ -130,9 +133,9 @@ RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target wasm32-unk
 
 ### 読みとアクセント
 
-人が正解を付けた文での結果です。jmini-tts と mame-tts は、こちらの同じ採点プログラムで測りました。
+人が正解を付けた文での結果です。kome-tts と mame-tts は、こちらの同じ採点プログラムで測りました。
 
-| テスト | jmini-tts（iPhoneの読み） | jmini-tts（Windowsの読み） | mame-tts |
+| テスト | kome-tts（iPhoneの読み） | kome-tts（Windowsの読み） | mame-tts |
 |---|---:|---:|---:|
 | JSUT 1,000文：読みが一致した文 | 817 | 834 | 796 |
 | JSUT：アクセント型の一致 | 83.9% | 未測定 | 80.8% |
@@ -170,7 +173,7 @@ Mac（Apple Silicon）で、48.1秒の声を0.46秒で作れました（実時�
 - `accent/` … アクセントのモデルの学習と採点
 - `voice/` … mame-tts の声のモデル（変更なし）
 
-学習用のプログラムは試作のままで、`~/jmini-tts` に置く前提です。学習と評価に使った文は含めていません。
+学習用のプログラムは試作のままで、`~/kome-tts` に置く前提です。学習と評価に使った文は含めていません。
 
 ## 関連するもの
 

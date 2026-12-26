@@ -1,7 +1,7 @@
 // The "try it" part of the page: nothing is loaded before the button is pressed.
 import { open } from "./mini.js";
 const $ = id => document.getElementById(id);
-const FILES = [["jmini.wasm", 1.1], ["chibi-yomi-int4.gguf", 6.8]];
+const FILES = [["kome.wasm", 1.1], ["chibi-yomi-int4.gguf", 6.8]];
 let voice, ctx, playing = [];
 
 async function load(show) {
