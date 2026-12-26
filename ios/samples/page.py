@@ -82,13 +82,11 @@ button,select{{font:inherit;cursor:pointer}}
 #voices button:nth-child(2) .eyes{{animation-delay:-1.1s}}#voices button:nth-child(3) .eyes{{animation-delay:-2.3s}}#voices button:nth-child(4) .eyes{{animation-delay:-3.2s}}#voices button:nth-child(5) .eyes{{animation-delay:-4.1s}}
 @keyframes blink{{0%,95%,100%{{transform:scaleY(1)}}97.5%{{transform:scaleY(.1)}}}}
 .top{{display:flex;justify-content:space-between;align-items:center;gap:16px}}
-#kome{{--m:0;flex:none;height:clamp(116px,22vw,190px);transform:translateY(calc(var(--m)*-6px))}}
+#kome{{--m:0;flex:none;height:clamp(104px,20vw,172px);transform:translateY(calc(var(--m)*-6px))}}
 #kome svg{{filter:drop-shadow(0 0 calc(3px + var(--m)*16px) rgb(111 242 184/.5))}}
 #kome .mouth{{transform-origin:42px 75px;transform:scale(calc(.8 + var(--m)*.5),calc(.3 + var(--m)*1.2));opacity:min(1,calc(var(--m)*12))}}
 #kome .smile{{opacity:calc(1 - var(--m)*12)}}
-#kome .leaf{{transform-origin:39px 20px;animation:sway 3.6s ease-in-out infinite}}
-@keyframes sway{{0%,100%{{transform:rotate(-5deg)}}50%{{transform:rotate(6deg)}}}}
-@media (prefers-reduced-motion:reduce){{.eyes,#kome .leaf{{animation:none}}#kome{{transform:none}}}}
+@media (prefers-reduced-motion:reduce){{.eyes{{animation:none}}#kome{{transform:none}}}}
 .kb{{font-size:clamp(15px,4vw,24px);font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}}
 .kb small{{font-size:.6em;font-weight:400;margin-left:.15em}}
 @media (max-width:480px){{.kb small{{display:block;font-size:12px;margin:-3px 0 0;text-align:center}}}}
