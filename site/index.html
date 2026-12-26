@@ -23,6 +23,10 @@ audio{display:block;width:100%;height:44px}
 .cmp{margin-bottom:12px;font-size:15px}
 .cmp th[scope=col]{text-align:right;padding-right:0;color:var(--dim)}
 .cmp td{padding-left:10px}
+.line th[scope=row]{font-size:14px;color:var(--dim);line-height:1.5}
+.line th b{font-size:16px;color:var(--ink)}
+.line .us td{font-weight:700}
+.line .us th,.line .us td{background:color-mix(in srgb,var(--link) 12%,transparent)}
 .sum th,.sum td{font-weight:600}
 dl{margin:0}
 dt{font-weight:600;padding-top:14px;border-top:1px solid var(--line)}
@@ -107,7 +111,7 @@ ul li,.steps li{padding:3px 0;border:0}
 <p>漢字の読みにはOS標準の辞書機能を利用し、オフラインで動作します。標準版は音質を優先したモデル、極小版はサイズの限界を検証する実験的なモデルです。極小版は音質がやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。</p>
 <p>サンプリング周波数 24kHz ／ 女性音声1種（mio） ／ Apache License 2.0</p>
 <p class="dim">mame-tts と chibi-tts をベースにした非公式の派生プロジェクトです。標準版の音響モデルは mame-tts のものを使用しています。各作者による公式・公認のものではありません。現在は試作版です。</p>
-<nav aria-label="目次"><a href="source/">ソースコード</a><a href="#size">サイズ</a><a href="#how">アーキテクチャ</a><a href="#score">ベンチマーク</a><a href="#use">使い方</a><a href="#origin">学習データ</a><a href="#thanks">謝辞</a></nav>
+<nav aria-label="目次"><a href="source/">ソースコード</a><a href="#size">サイズ</a><a href="#compare">比較</a><a href="#how">アーキテクチャ</a><a href="#score">ベンチマーク</a><a href="#use">使い方</a><a href="#origin">学習データ</a><a href="#thanks">謝辞</a></nav>
 
 <h2 id="size">モデルのサイズ</h2>
 <div class="wide"><table class="cmp">
@@ -130,16 +134,24 @@ ul li,.steps li{padding:3px 0;border:0}
 </table>
 <p class="dim">可逆圧縮（xz）後のサイズです。プログラム本体は含みません。データを含む実行ファイルは、Windows（ARM64）版で約1MBです。</p>
 
-<h2>コンセプト</h2>
-<p>漢字の読みの推定には多くの語彙情報が必要で、モデルを小さくするほど精度が下がります。そこで、読みはOSに内蔵された辞書を利用し、アクセントのみを独自の軽量モデルで推定する構成にしました。音響モデルには、公開されている mame-tts のモデルを利用しています。</p>
-<table class="cmp">
-<tr><td></td><th scope="col">kome-tts</th><th scope="col">mame-tts<br>（英語を除く）</th></tr>
-<tr><th scope="row">データサイズ</th><td>301 KB</td><td>387 KB</td></tr>
-<tr><th scope="row">読みの正解数（1,000文中）</th><td>817</td><td>796</td></tr>
-<tr><th scope="row">アクセント一致率</th><td>83.9%</td><td>80.8%</td></tr>
-</table>
-<p class="dim">データサイズは同じ条件で圧縮した値です（圧縮前は356 KBと455 KB）。精度は同じ評価プログラムで測定し、kome-tts はiPhoneの辞書を使用しました。</p>
-<p>一方、kome-tts は読みの取得機能を備えたOSでのみ動作します。<a href="https://github.com/shunmoridev/mame-tts">mame-tts</a> は読みの推定モデルと英語音声を内蔵し、ブラウザ単体で動作します。ブラウザでの利用には mame-tts が適しています。</p>
+<h2 id="compare">コンセプト：軽量化の系譜</h2>
+<p>kome-tts は、日本語TTSの軽量化を受け継いだプロジェクトです。</p>
+<div class="wide"><table class="cmp line">
+<tr><td></td><th scope="col">データサイズ</th><th scope="col">パラメータ数</th><th scope="col">読みの<br>文正解率</th><th scope="col">アクセント<br>一致率</th></tr>
+<tr><th scope="row"><b>Irodori-TTS</b><br>v4.1-Small</th><td>約3.5 GB</td><td>約7.7億</td><td>–</td><td>–</td></tr>
+<tr><th scope="row"><b>chibi-tts</b><br>chibi-yomi を含む</th><td>約9.9 MB</td><td>約1,480万</td><td>83.5%</td><td>85.6%</td></tr>
+<tr><th scope="row"><b>mame-tts</b><br>日本語部分</th><td>387 KB</td><td>約101万</td><td>79.6%</td><td>80.8%</td></tr>
+<tr><th scope="row"><b>kome-tts</b><br>標準版</th><td>301 KB</td><td>約59万</td><td>81.7%</td><td>83.9%</td></tr>
+<tr class="us"><th scope="row"><b>kome-tts</b><br>極小版</th><td>141 KB</td><td>約24万</td><td>81.7%</td><td>83.9%</td></tr>
+</table></div>
+<p class="dim">Irodori-TTS は32ビット浮動小数点の重みと音声コーデックの合計（パラメータ数はコーデックを除く）、chibi-tts は4ビット版、mame-tts と kome-tts は同じ条件で可逆圧縮した値です。mame-tts は、英語とランタイムを含めた公開時のサイズが約634 KBです。精度はJSUT 1,000文を同じ評価プログラムで測定し、kome-tts はiPhoneの辞書を使用しました。Irodori-TTS の精度は、公開されている指標が異なるため掲載していません。kome-tts のサイズには、OSに内蔵された辞書を含みません。</p>
+<dl>
+<dt>Irodori-TTS（彩り）</dt><dd>表現力の高い大規模モデル。テキストによる声質の指定や、音声クローニングに対応しています。</dd>
+<dt>chibi-tts（ちび）</dt><dd>Irodori-TTS の合成音声で学習した軽量モデル。この中では読みとアクセントの精度が最も高く、ブラウザで動作します。</dd>
+<dt>mame-tts（豆）</dt><dd>chibi-tts からの知識蒸留で、さらに軽量化したモデル。英語にも対応し、ブラウザとNode.jsで単体動作します。</dd>
+<dt>kome-tts（米）</dt><dd>日本語に限定し、漢字の読みをOS標準の辞書に任せることで、サイズを最小限に抑えました。その代わり、読みの取得機能を備えたOSでのみ動作します。</dd>
+</dl>
+<p>漢字の読みの推定には多くの語彙情報が必要で、モデルを小さくするほど精度が下がります。そこで、読みはOSに内蔵された辞書を利用し、アクセントのみを独自の軽量モデルで推定する構成にしました。ブラウザでの利用には mame-tts や chibi-tts が適しています。</p>
 
 <h2 id="how">アーキテクチャ</h2>
 <ol class="steps">
@@ -155,11 +167,13 @@ ul li,.steps li{padding:3px 0;border:0}
 <dt>OS標準の辞書の利用</dt>
 <dd>読みに関する独自データは、誤読しやすい単語の補正辞書と、数字の読み上げルールのみです。</dd>
 <dt>重み共有</dt>
-<dd>アクセント推定モデルでは、1つのブロックを6回反復して使用します。</dd>
+<dd>アクセント推定モデルでは、1つのブロックを6回反復して使用します。極小版〜100KB版の音響モデルでは、エンコーダを4回、デコーダを8回反復します。</dd>
 <dt>知識蒸留</dt>
-<dd>chibi-yomi を教師モデルとして、アクセントの推定を学習しました。</dd>
-<dt>4ビット量子化</dt>
-<dd>重みの大部分を4ビットに量子化し、さらに可逆圧縮でデータ全体を約15%削減しました。</dd>
+<dd>アクセントは chibi-yomi、極小版〜100KB版の音響モデルは標準版（mame-tts）を教師モデルとして学習しました。</dd>
+<dt>量子化</dt>
+<dd>重みの大部分を、標準版は4ビット、極小版〜100KB版の音響モデルは3ビットで保持しています。量子化を考慮した学習により、劣化を抑えています。</dd>
+<dt>可逆圧縮</dt>
+<dd>量子化した重みと補正辞書をLZMA2（xz形式）で圧縮し、起動時に展開します。値は完全に復元されるため、音質は変わりません。標準版は356 KBから301 KB（約15%減）、極小版は171 KBから141 KB（約18%減）になりました。</dd>
 </dl>
 
 <h2 id="score">ベンチマーク</h2>
@@ -242,6 +256,6 @@ afplay out/01.wav</code></pre>
 </ul>
 <p>各プロジェクトの開発者に感謝します。詳細なクレジットと変更点は、リポジトリの NOTICE に記載しています。</p>
 </main>
-<script type="module" src="try.js"></script>
+<script type="module" src="try.js?v=3de0777e"></script>
 </body>
 </html>
