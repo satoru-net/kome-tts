@@ -160,7 +160,8 @@ ul li,.steps li{{padding:3px 0;border:0}}
 
 <h2 id="compare">コンセプト：軽量化の系譜</h2>
 <p>kome-tts は、日本語TTSの軽量化を受け継いだプロジェクトです。</p>
-<img class="tree" src="lineage.svg?v={ver}" width="446" height="630" alt="{ALT}">
+<img class="tree" src="lineage.svg?v={ver}" width="446" height="712" alt="{ALT}">
+<p class="dim">chibi-tts と chibi-yomi は4ビット版、Haqumei は辞書を含む配布パッケージ（macOS版）のサイズです。mame-tts は英語とランタイムを含みます。kome-tts はデータの合計です。</p>
 <div class="wide"><table class="cmp line">
 <tr><td></td><th scope="col">データサイズ</th><th scope="col">パラメータ数</th><th scope="col">読みの<br>文正解率</th><th scope="col">アクセント<br>一致率</th></tr>
 <tr><th scope="row"><b>Irodori-TTS</b><br>v4.1-Small</th><td>約3.5 GB</td><td>約7.7億</td><td>–</td><td>–</td></tr>

@@ -60,6 +60,8 @@ kome-tts は読みの取得機能を備えたOSでのみ動作します。**ブ�
 
 Irodori-TTS の合成音声から chibi-tts、mame-tts を経て kome-tts に至ります。アクセント推定モデルは chibi-yomi を教師としています。
 
+図のサイズは、chibi-tts と chibi-yomi が4ビット版、Haqumei が辞書を含む配布パッケージ（macOS版）、mame-tts が英語とランタイムを含む値、kome-tts がデータの合計です。
+
 ## アーキテクチャ
 
 1. **読みの取得** — OSのAPIで文を単語に分割し、読みを取得します（macOS・iOSは `CFStringTokenizer`、Windowsは `JapanesePhoneticAnalyzer`）。
