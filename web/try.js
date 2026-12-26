@@ -76,6 +76,9 @@ function draw() {
     c.fillStyle = p && i / n < at ? "#f2c14e" : p ? "#a9c4b6" : "#4f7a65";
     c.fillRect(i * 5, (h - y) / 2, 3, y);
   }
+  let m = 0;
+  if (p && !audio.paused && at > 0) { const k = Math.floor(at * p.length); for (let j = Math.max(0, k - 600); j < Math.min(p.length, k + 600); j += 5) m = Math.max(m, Math.abs(p[j])); }
+  $("kome").style.setProperty("--m", Math.min(1, m * 1.3).toFixed(2));
   wave.setAttribute("aria-valuenow", Math.round(at * 100));
 }
 const place = () => shown && audio.src === shown.url && audio.duration > 0 ? Math.min(1, audio.currentTime / audio.duration) : 0;

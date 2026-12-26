@@ -7,7 +7,7 @@ enum Check {
         guard let t = try? String(contentsOf: folder.appendingPathComponent("want.txt"), encoding: .utf8),
               let w = try? String(contentsOf: folder.appendingPathComponent("wide.txt"), encoding: .utf8) else { return }
         let all = t.split(separator: "\n").map { String($0.split(separator: "\t")[0]) } + w.split(separator: "\n").map(String.init)
-        let file = URL.documentsDirectory.appendingPathComponent("both.tsv")
+        let file = URL.documentsDirectory.appendingPathComponent("both-kome.tsv")
         if !FileManager.default.fileExists(atPath: file.path) { try? Data().write(to: file) }
         var at = ((try? String(contentsOf: file, encoding: .utf8)) ?? "").split(separator: "\n").count
         guard let h = try? FileHandle(forWritingTo: file) else { return }
@@ -18,7 +18,7 @@ enum Check {
                 Mini.kanji = false
                 let a = m.words(s).words.map { $0.k }.joined()
                 Mini.kanji = true
-                out += s + "\t" + a + "\t" + m.words(s).words.map { $0.k }.joined() + "\n"
+                out += s + "\t" + a + "\t" + m.reading(s) + "\n"
             }
             try? h.write(contentsOf: Data(out.utf8))
             at += 100
