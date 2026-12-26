@@ -25,3 +25,4 @@ site/*.js
 web/target/
 site/*.lzma
 site/ref/
+site/*.zip

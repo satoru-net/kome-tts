@@ -61,18 +61,21 @@ impl Mini {
     }
 
     /// A reading with its marks -> 24 kHz sound.
-    pub fn sound(&self, text: &str, y: &str, long: &[bool], speed: f32, seed: u64) -> Result<Vec<f32>, String> {
-        let l = layer1(text, y, long).map_err(|e| format!("{e:?}"))?;
-        let known: Vec<String> = voice::SYMBOLS.split(' ').map(String::from).collect();
-        let (ids, stress) = front::ids(&l.symbols, &l.pitch, &known, 4).ok_or("nothing to say")?;
-        if ids.len() > 1000 { return Err("too long".into()) }
-        // 1 = "mio"
-        let mut pcm = self.voice.sound(&ids, &stress, &Say { voice: 1, speed, shift: 0.0, range: 1.0, seed }, true)?;
-        let top = pcm.iter().fold(0f32, |a, x| a.max(x.abs()));
-        let gain = GAIN.min(0.99 / top.max(1e-6));
-        pcm.iter_mut().for_each(|x| *x *= gain);
-        Ok(pcm)
-    }
+    pub fn sound(&self, text: &str, y: &str, long: &[bool], speed: f32, seed: u64) -> Result<Vec<f32>, String> { utter(&self.voice, text, y, long, speed, seed) }
+}
+
+/// A reading with its marks -> 24 kHz sound, with the voice alone.
+pub fn utter(voice: &Voice, text: &str, y: &str, long: &[bool], speed: f32, seed: u64) -> Result<Vec<f32>, String> {
+    let l = layer1(text, y, long).map_err(|e| format!("{e:?}"))?;
+    let known: Vec<String> = voice::SYMBOLS.split(' ').map(String::from).collect();
+    let (ids, stress) = front::ids(&l.symbols, &l.pitch, &known, 4).ok_or("nothing to say")?;
+    if ids.len() > 1000 { return Err("too long".into()) }
+    // 1 = "mio"
+    let mut pcm = voice.sound(&ids, &stress, &Say { voice: 1, speed, shift: 0.0, range: 1.0, seed }, true)?;
+    let top = pcm.iter().fold(0f32, |a, x| a.max(x.abs()));
+    let gain = GAIN.min(0.99 / top.max(1e-6));
+    pcm.iter_mut().for_each(|x| *x *= gain);
+    Ok(pcm)
 }
 
 pub fn sentences(text: &str) -> Vec<String> { front::sentences(&front::finished(text)) }

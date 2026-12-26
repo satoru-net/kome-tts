@@ -135,7 +135,7 @@ ul li,.steps li{padding:3px 0;border:0}
 <p>漢字の読みにはOS標準の辞書機能を利用し、オフラインで動作します。標準版は音質を優先したモデル、<b>kome.min-tts</b> はサイズの限界を検証した最小版です。kome.min-tts は音質がやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。</p>
 <p>サンプリング周波数 24kHz ／ 女性音声1種（mio） ／ Apache License 2.0</p>
 <p class="dim">mame-tts と chibi-tts をベースにした非公式の派生プロジェクトです。標準版の音響モデルは mame-tts のものを使用しています。各作者による公式・公認のものではありません。現在は試作版です。</p>
-<nav aria-label="目次"><a href="source/">ソースコード</a><a href="#size">サイズ</a><a href="#compare">比較</a><a href="#how">アーキテクチャ</a><a href="#score">ベンチマーク</a><a href="#use">使い方</a><a href="#origin">学習データ</a><a href="#thanks">謝辞</a></nav>
+<nav aria-label="目次"><a href="source/">ソースコード</a><a href="#size">サイズ</a><a href="#compare">比較</a><a href="#standalone">辞書内蔵版</a><a href="#how">アーキテクチャ</a><a href="#score">ベンチマーク</a><a href="#use">使い方</a><a href="#origin">学習データ</a><a href="#thanks">謝辞</a></nav>
 
 <h2 id="size">モデルのサイズ</h2>
 <div class="wide"><table class="cmp">
@@ -191,7 +191,7 @@ ul li,.steps li{padding:3px 0;border:0}
 <h2>モデルの軽量化</h2>
 <dl>
 <dt>OS標準の辞書の利用</dt>
-<dd>読みに関する独自データは、誤読しやすい単語の補正辞書と、数字の読み上げルールのみです。</dd>
+<dd>読みに関する独自データは、誤読しやすい単語の補正辞書と、数字の読み上げルールのみです。読みの取得機能がない環境向けには、<a href="#standalone">辞書内蔵版</a>も配布しています。</dd>
 <dt>重み共有</dt>
 <dd>アクセント推定モデルでは、1つのブロックを6回反復して使用します。kome.min-tts から100KB版までの音響モデルでは、エンコーダを4回、デコーダを8回反復します。</dd>
 <dt>知識蒸留</dt>
@@ -225,6 +225,16 @@ ul li,.steps li{padding:3px 0;border:0}
 </table></div>
 <p class="dim">M3 Max搭載のMacで、CPUのみを使用し、41回測定した中央値の目安です。読みとアクセントの処理（短い文で約3 ms）を含みます。起動はモデルの読み込みと展開の時間です。kome-tts はネイティブ版、mame-tts はNode.js版のため、実行環境が異なります。mame-tts はストリーミングに対応しており、文の途中から再生を始められます。kome-tts は1文ずつ合成します。</p>
 <p>iPhone 15 Proでは、標準版で最初の1文が42 msでした。連続して合成した場合の速度は、Mac、iPhoneともに実時間の約105倍です（48.1秒の音声を0.46秒で生成）。</p>
+
+<h2 id="standalone">辞書内蔵版</h2>
+<p>Linux、Android、WebアプリなどOSの読み取得機能を利用できない環境や、ほかの環境への移植に向けた版です。漢字の読みとアクセントのモデルを内蔵し、JavaScript と WebAssembly だけで動作します。</p>
+<div class="wide"><table class="sum">
+<tr><th scope="row">音響モデル（kome.min-tts）</th><td>15.8 KB</td></tr>
+<tr><th scope="row">漢字の読みとアクセント（mame-yomi）</th><td>213.1 KB</td></tr>
+<tr><th scope="row">合計</th><td><b>228.9 KB</b></td></tr>
+</table></div>
+<p><a href="kome-tts-standalone.zip">辞書内蔵版をダウンロード（ZIP）</a></p>
+<p class="dim">プログラム本体（約0.48 MB）と、英単語の読み辞書（54.4 KB、省略可能）は合計に含みません。読みとアクセントの推定には、mame-tts の mame-yomi を使用しています。読みの文正解率は79.6%、アクセント一致率は80.8%です（JSUT 1,000文）。macOS の Node.js と Chrome で動作を確認しました。そのほかの環境は未確認です。</p>
 
 <h2 id="use">使い方</h2>
 <p>ビルド済みのバイナリは配布していません。ソースコードからビルドしてください。macOSでは Rust と Xcode が必要です。</p>
