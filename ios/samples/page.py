@@ -72,6 +72,11 @@ button,select{{font:inherit;cursor:pointer}}
 .chips{{display:flex;gap:8px;margin:12px -20px 24px;padding:0 20px;overflow-x:auto;scrollbar-width:none}}
 .chips button{{flex:none;padding:6px 14px;font-size:15px;color:#fff;background:transparent;border:1px solid #7fa28f;border-radius:6px}}
 .chips button[aria-pressed=true]{{background:#fff;color:#1d4a35;border-color:#fff}}
+.tool h2#up{{margin-top:16px}}
+#refs{{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
+#refs button{{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:12px 14px;border:2px solid transparent;border-radius:8px;background:#285a43;color:#fff;font:inherit;text-align:left;cursor:pointer}}
+#refs b{{font-size:17px}}#refs span{{font-size:13px;color:#c3d7cb}}
+#refs button[aria-pressed=true]{{background:#fff;color:#1d4a35;border-color:#f2c14e}}#refs button[aria-pressed=true] span{{color:#3c5a4a}}
 #voices{{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}}
 #voices button{{display:flex;flex-direction:column;align-items:center;padding:12px 2px 10px;color:#fff;background:#275b43;border:2px solid transparent;border-radius:8px}}
 .pot{{height:84px;display:flex;align-items:center}}
@@ -125,15 +130,20 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <h2 id="sz">モデルのサイズ</h2>
 <div id="voices" role="group" aria-labelledby="sz">
 {rows}</div>
+<h2 id="up">軽量化元のモデルと比較</h2>
+<div id="refs" role="group" aria-labelledby="up">
+<button type="button" data-voice="mame" data-name="mame-tts" aria-pressed="false"><b>mame-tts</b><span>音響モデル 202 KB</span></button>
+<button type="button" data-voice="chibi" data-name="chibi-tts" aria-pressed="false"><b>chibi-tts</b><span>音響モデル 3.1 MB</span></button>
+</div>
 <canvas id="wave" height="72" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
-<div class="bar"><button id="go" type="button">再生</button><button id="all" type="button">5種類を順に再生</button>
+<div class="bar"><button id="go" type="button">再生</button><button id="all" type="button">すべて順に再生</button>
 <label class="speed">速度 <select id="speed"><option value="0.75">0.75倍</option><option value="1" selected>1倍</option><option value="1.25">1.25倍</option><option value="1.5">1.5倍</option></select></label>
 <button id="save" type="button">WAVで保存</button></div>
 <p id="state" role="status">初回のみ、約7.8MBをダウンロードします。</p>
 </div>
 </div></header>
 <main>
-<p class="dim">音声はすべて、ボタンを押したときにブラウザ内で合成しています。テキストは外部に送信しません。再生中に別のサイズを選ぶと、同じ位置から切り替わります。米粒の面積は、音響モデルのサイズに比例しています。ブラウザからはOSの読み取得機能を利用できないため、このデモでは読みとアクセントの推定に chibi-yomi（6.8MB）を使用しています。</p>
+<p class="dim">音声はすべて、ボタンを押したときにブラウザ内で合成しています。テキストは外部に送信しません。再生中に別のサイズを選ぶと、同じ位置から切り替わります。米粒の面積は、音響モデルのサイズに比例しています。mame-tts と chibi-tts は、各プロジェクトが公開しているエンジンとモデルを、選択したときに追加で読み込みます（約0.7 MBと約3.8 MB）。音声は、すべて共通の mio です。mame-tts は音量のみ、kome-tts と同じ倍率で上げています。Irodori-TTS は約3.5 GBあるため、このページでは動作しません。ブラウザからはOSの読み取得機能を利用できないため、このデモでは読みとアクセントの推定に chibi-yomi（6.8MB）を使用しています。</p>
 
 <h2>概要</h2>
 <p>漢字の読みにはOS標準の辞書機能を利用し、オフラインで動作します。標準版は音質を優先したモデル、<b>kome.min-tts</b> はサイズの限界を検証した最小版です。kome.min-tts は音質がやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。</p>

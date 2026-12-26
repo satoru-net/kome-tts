@@ -1,9 +1,11 @@
 // Compares the voices. Every sound is made here, in the browser, when a button is pressed.
 import { open } from "./mini.js";
-const $ = id => document.getElementById(id), rows = [...document.querySelectorAll("#voices button")], chips = [...document.querySelectorAll(".chips button")];
+// ?new: a voice on trial beside the others
+if (new URLSearchParams(location.search).has("new")) document.getElementById("refs").insertAdjacentHTML("afterbegin", '<button type="button" data-voice="16kb-new" data-name="kome.min-tts 改良候補" aria-pressed="false" style="grid-column:1/-1"><b>kome.min-tts 改良候補</b><span>音響モデル 15.8 KB</span></button>');
+const $ = id => document.getElementById(id), rows = [...document.querySelectorAll("[data-voice]")], chips = [...document.querySelectorAll(".chips button")];
 const FILES = [["kome.wasm", 1.1], ["chibi-yomi-int4.gguf", 6.8]];
 const audio = new Audio(), wave = $("wave"), made = new Map();
-let engine, voice = "16kb", shown = null, busy = false, turn = 0, queue = [];
+let engine, reader, voice = "16kb", shown = null, busy = false, turn = 0, queue = [];
 
 const bytes = async (f, seen) => {
   const r = await fetch(f);
@@ -22,7 +24,7 @@ async function load() {
   let got = 0;
   const seen = n => { got += n / 1e6; $("state").textContent = `ダウンロード中 ${Math.min(got, total).toFixed(1)} / ${total.toFixed(1)} MB`; };
   const parts = await Promise.all(FILES.map(([f]) => bytes(f, seen))), v = await open(parts[0]);
-  v.openReader(parts[1]);
+  v.openReader(reader = parts[1]);
   return v;
 }
 function wav(list) {
@@ -40,18 +42,34 @@ const text = () => $("text").value.trim(), example = () => chips.find(c => c.dat
 const button = v => rows.find(b => b.dataset.voice === v), say = t => { $("state").textContent = t; };
 const playing = () => busy || (shown && !audio.paused && audio.src !== SILENT);
 
+/** The models kome-tts comes from: their own engines, unchanged, fetched when first chosen. A sentence -> sound. */
+const REF = {
+  async mame() {
+    const { load } = await import("./ref/mame/src/index.js"), m = await load();
+    return s => m.speak(s, { voice: "mio" }).audio.map(x => Math.max(-1, Math.min(1, x * 1.6)));   // as loud as kome-tts, which makes the same voice 1.6 times louder
+  },
+  async chibi() {
+    const [tts, yomi, model, words] = await Promise.all([import("./ref/chibi/js/tts.mjs"), import("./ref/chibi/js/yomi.mjs"), bytes("ref/chibi/chibi-tts-int4.gguf"), bytes("ref/chibi/words.tsv")]);
+    const c = await tts.load(model, { reader: await yomi.load(reader, { words: new TextDecoder().decode(words) }) });
+    return s => c.speak(s, { voice: "mio" }).audio;
+  },
+}, refs = {};
+
 /** The present text in voice v: { url, pcm, took }. */
 async function sound(v) {
   const t = text(), k = v + "|" + t;
   if (!made.has(k)) made.set(k, (async () => {
     engine ??= load().catch(e => { engine = null; throw e; });
-    const e = await engine, file = v === "standard" ? null : await bytes(`voice-${v}.lzma`);
+    const e = await engine;
+    if (REF[v]) say(`${button(v).dataset.name}を読み込んでいます`);
+    const other = REF[v] && await (refs[v] ??= REF[v]().catch(x => { delete refs[v]; throw x; }));
+    const file = other || v === "standard" ? null : await bytes(`voice-${v}.lzma`);
     say("合成しています");
     await new Promise(r => setTimeout(r));
     // no waiting from here on: the engine holds one voice at a time
-    e.openVoice(file);
+    if (!other) e.openVoice(file);
     const list = [], start = performance.now();
-    for (const s of e.sentences(t)) { const { pcm } = e.say(s); if (pcm.length) list.push(pcm, new Float32Array(4800)); }
+    for (const s of e.sentences(t)) { const pcm = other ? other(s) : e.say(s).pcm; if (pcm.length) list.push(pcm, new Float32Array(4800)); }
     const took = (performance.now() - start) / 1000;
     list.pop();
     if (!list.length) throw new Error("unreadable");
