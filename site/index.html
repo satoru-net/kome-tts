@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>kome-tts：音響モデル15.8KBの日本語音声合成</title>
-<meta name="description" content="音響モデル15.8KBの極小版から標準版まで、5つのサイズをブラウザで試せる、日本語専用の軽量音声合成（試作版）。音声サンプルとソースコード。">
+<meta name="description" content="音響モデル15.8KBの kome.min-tts から標準版まで、5つのサイズをブラウザで試せる、日本語専用の軽量音声合成（試作版）。音声サンプルとソースコード。">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--ink:#1c2420;--dim:#5b6760;--line:#d9e0dc;--link:#1b6b48}
 @media (prefers-color-scheme:dark){:root{--bg:#131816;--ink:#e6ece8;--dim:#9daaa3;--line:#2f3a35;--link:#7fd0a6}}
@@ -78,7 +78,7 @@ button,select{font:inherit;cursor:pointer}
 #state{min-height:1.8em;margin:12px 0 0;font-size:15px;color:#dbe8e0}
 header :focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
 @media (hover:hover){.chips button:hover,.bar button:not(#go):hover{border-color:#fff}#voices button:not([aria-pressed=true]):hover{border-color:#7fa28f}}
-@media (max-width:480px){.in{padding-top:28px}#voices{gap:5px}.name{font-size:12px}.pot{height:72px}.pot i{height:calc(72px*var(--r))}.bar #go,.bar #all{flex:1 1 40%}}
+@media (max-width:480px){.in{padding-top:28px}#voices{gap:5px;grid-template-columns:minmax(0,1.24fr) repeat(4,minmax(0,1fr))}.name{font-size:11px;letter-spacing:-.03em}.pot{height:72px}.pot i{height:calc(72px*var(--r))}.bar #go,.bar #all{flex:1 1 40%}}
 nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:16px}
 pre{overflow-x:auto;padding:12px;border:1px solid var(--line);border-radius:6px;font-size:14px;line-height:1.6}
 ul,.steps{list-style:disc;margin:0 0 12px;padding-left:1.4em}
@@ -105,7 +105,7 @@ ul li,.steps li{padding:3px 0;border:0}
 </div>
 <h2 id="sz">モデルのサイズ</h2>
 <div id="voices" role="group" aria-labelledby="sz">
-<button type="button" data-voice="16kb" data-name="極小版（15.8 KB）" aria-pressed="true"><span class="pot"><i style="--r:0.300"><svg viewBox="0 13 84 100" aria-hidden="true"><g class="limb"><ellipse cx="31" cy="106" rx="8" ry="5"/><ellipse cx="53" cy="106" rx="8" ry="5"/><ellipse class="hand l" cx="7" cy="73" rx="5" ry="8.5" transform="rotate(28 7 73)"/><ellipse class="hand r" cx="77" cy="73" rx="5" ry="8.5" transform="rotate(-28 77 73)"/></g><path class="body" d="M43 16C62 16 76 38 76 65C76 90 62 105 42 105C22 105 8 90 8 65C8 47 14 32 24 23C28 25 32 23 33 18C36 17 39 16 43 16Z"/><path class="shine" d="M17 57C18 47 21 40 25 35"/><rect class="visor" x="16" y="49" width="52" height="36" rx="17"/><g class="eyes"><ellipse cx="30" cy="64" rx="5.6" ry="7.4"/><ellipse cx="54" cy="64" rx="5.6" ry="7.4"/><g class="spark"><circle cx="32" cy="61" r="2"/><circle cx="56" cy="61" r="2"/></g></g><g class="cheek"><ellipse cx="23.5" cy="75" rx="4" ry="2.4"/><ellipse cx="60.5" cy="75" rx="4" ry="2.4"/></g><path class="smile" d="M37.5 73.5Q42 78.5 46.5 73.5"/><ellipse class="mouth" cx="42" cy="75.5" rx="4.6" ry="4"/></svg></i></span><span class="kb">15.8<small>KB</small></span><span class="name">極小版</span></button>
+<button type="button" data-voice="16kb" data-name="kome.min-tts（15.8 KB）" aria-pressed="true"><span class="pot"><i style="--r:0.300"><svg viewBox="0 13 84 100" aria-hidden="true"><g class="limb"><ellipse cx="31" cy="106" rx="8" ry="5"/><ellipse cx="53" cy="106" rx="8" ry="5"/><ellipse class="hand l" cx="7" cy="73" rx="5" ry="8.5" transform="rotate(28 7 73)"/><ellipse class="hand r" cx="77" cy="73" rx="5" ry="8.5" transform="rotate(-28 77 73)"/></g><path class="body" d="M43 16C62 16 76 38 76 65C76 90 62 105 42 105C22 105 8 90 8 65C8 47 14 32 24 23C28 25 32 23 33 18C36 17 39 16 43 16Z"/><path class="shine" d="M17 57C18 47 21 40 25 35"/><rect class="visor" x="16" y="49" width="52" height="36" rx="17"/><g class="eyes"><ellipse cx="30" cy="64" rx="5.6" ry="7.4"/><ellipse cx="54" cy="64" rx="5.6" ry="7.4"/><g class="spark"><circle cx="32" cy="61" r="2"/><circle cx="56" cy="61" r="2"/></g></g><g class="cheek"><ellipse cx="23.5" cy="75" rx="4" ry="2.4"/><ellipse cx="60.5" cy="75" rx="4" ry="2.4"/></g><path class="smile" d="M37.5 73.5Q42 78.5 46.5 73.5"/><ellipse class="mouth" cx="42" cy="75.5" rx="4.6" ry="4"/></svg></i></span><span class="kb">15.8<small>KB</small></span><span class="name">kome.min-tts</span></button>
 <button type="button" data-voice="30kb" data-name="30KB版（30.4 KB）" aria-pressed="false"><span class="pot"><i style="--r:0.415"><svg viewBox="0 13 84 100" aria-hidden="true"><g class="limb"><ellipse cx="31" cy="106" rx="8" ry="5"/><ellipse cx="53" cy="106" rx="8" ry="5"/><ellipse class="hand l" cx="7" cy="73" rx="5" ry="8.5" transform="rotate(28 7 73)"/><ellipse class="hand r" cx="77" cy="73" rx="5" ry="8.5" transform="rotate(-28 77 73)"/></g><path class="body" d="M43 16C62 16 76 38 76 65C76 90 62 105 42 105C22 105 8 90 8 65C8 47 14 32 24 23C28 25 32 23 33 18C36 17 39 16 43 16Z"/><path class="shine" d="M17 57C18 47 21 40 25 35"/><rect class="visor" x="16" y="49" width="52" height="36" rx="17"/><g class="eyes"><ellipse cx="30" cy="64" rx="5.6" ry="7.4"/><ellipse cx="54" cy="64" rx="5.6" ry="7.4"/><g class="spark"><circle cx="32" cy="61" r="2"/><circle cx="56" cy="61" r="2"/></g></g><g class="cheek"><ellipse cx="23.5" cy="75" rx="4" ry="2.4"/><ellipse cx="60.5" cy="75" rx="4" ry="2.4"/></g><path class="smile" d="M37.5 73.5Q42 78.5 46.5 73.5"/><ellipse class="mouth" cx="42" cy="75.5" rx="4.6" ry="4"/></svg></i></span><span class="kb">30.4<small>KB</small></span><span class="name">30KB版</span></button>
 <button type="button" data-voice="60kb" data-name="60KB版（58.9 KB）" aria-pressed="false"><span class="pot"><i style="--r:0.578"><svg viewBox="0 13 84 100" aria-hidden="true"><g class="limb"><ellipse cx="31" cy="106" rx="8" ry="5"/><ellipse cx="53" cy="106" rx="8" ry="5"/><ellipse class="hand l" cx="7" cy="73" rx="5" ry="8.5" transform="rotate(28 7 73)"/><ellipse class="hand r" cx="77" cy="73" rx="5" ry="8.5" transform="rotate(-28 77 73)"/></g><path class="body" d="M43 16C62 16 76 38 76 65C76 90 62 105 42 105C22 105 8 90 8 65C8 47 14 32 24 23C28 25 32 23 33 18C36 17 39 16 43 16Z"/><path class="shine" d="M17 57C18 47 21 40 25 35"/><rect class="visor" x="16" y="49" width="52" height="36" rx="17"/><g class="eyes"><ellipse cx="30" cy="64" rx="5.6" ry="7.4"/><ellipse cx="54" cy="64" rx="5.6" ry="7.4"/><g class="spark"><circle cx="32" cy="61" r="2"/><circle cx="56" cy="61" r="2"/></g></g><g class="cheek"><ellipse cx="23.5" cy="75" rx="4" ry="2.4"/><ellipse cx="60.5" cy="75" rx="4" ry="2.4"/></g><path class="smile" d="M37.5 73.5Q42 78.5 46.5 73.5"/><ellipse class="mouth" cx="42" cy="75.5" rx="4.6" ry="4"/></svg></i></span><span class="kb">58.9<small>KB</small></span><span class="name">60KB版</span></button>
 <button type="button" data-voice="100kb" data-name="100KB版（99.1 KB）" aria-pressed="false"><span class="pot"><i style="--r:0.750"><svg viewBox="0 13 84 100" aria-hidden="true"><g class="limb"><ellipse cx="31" cy="106" rx="8" ry="5"/><ellipse cx="53" cy="106" rx="8" ry="5"/><ellipse class="hand l" cx="7" cy="73" rx="5" ry="8.5" transform="rotate(28 7 73)"/><ellipse class="hand r" cx="77" cy="73" rx="5" ry="8.5" transform="rotate(-28 77 73)"/></g><path class="body" d="M43 16C62 16 76 38 76 65C76 90 62 105 42 105C22 105 8 90 8 65C8 47 14 32 24 23C28 25 32 23 33 18C36 17 39 16 43 16Z"/><path class="shine" d="M17 57C18 47 21 40 25 35"/><rect class="visor" x="16" y="49" width="52" height="36" rx="17"/><g class="eyes"><ellipse cx="30" cy="64" rx="5.6" ry="7.4"/><ellipse cx="54" cy="64" rx="5.6" ry="7.4"/><g class="spark"><circle cx="32" cy="61" r="2"/><circle cx="56" cy="61" r="2"/></g></g><g class="cheek"><ellipse cx="23.5" cy="75" rx="4" ry="2.4"/><ellipse cx="60.5" cy="75" rx="4" ry="2.4"/></g><path class="smile" d="M37.5 73.5Q42 78.5 46.5 73.5"/><ellipse class="mouth" cx="42" cy="75.5" rx="4.6" ry="4"/></svg></i></span><span class="kb">99.1<small>KB</small></span><span class="name">100KB版</span></button>
@@ -122,7 +122,7 @@ ul li,.steps li{padding:3px 0;border:0}
 <p class="dim">音声はすべて、ボタンを押したときにブラウザ内で合成しています。テキストは外部に送信しません。再生中に別のサイズを選ぶと、同じ位置から切り替わります。米粒の面積は、音響モデルのサイズに比例しています。ブラウザからはOSの読み取得機能を利用できないため、このデモでは読みとアクセントの推定に chibi-yomi（6.8MB）を使用しています。</p>
 
 <h2>概要</h2>
-<p>漢字の読みにはOS標準の辞書機能を利用し、オフラインで動作します。標準版は音質を優先したモデル、極小版はサイズの限界を検証する実験的なモデルです。極小版は音質がやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。</p>
+<p>漢字の読みにはOS標準の辞書機能を利用し、オフラインで動作します。標準版は音質を優先したモデル、<b>kome.min-tts</b> はサイズの限界を検証した最小版です。kome.min-tts は音質がやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。</p>
 <p>サンプリング周波数 24kHz ／ 女性音声1種（mio） ／ Apache License 2.0</p>
 <p class="dim">mame-tts と chibi-tts をベースにした非公式の派生プロジェクトです。標準版の音響モデルは mame-tts のものを使用しています。各作者による公式・公認のものではありません。現在は試作版です。</p>
 <nav aria-label="目次"><a href="source/">ソースコード</a><a href="#size">サイズ</a><a href="#compare">比較</a><a href="#how">アーキテクチャ</a><a href="#score">ベンチマーク</a><a href="#use">使い方</a><a href="#origin">学習データ</a><a href="#thanks">謝辞</a></nav>
@@ -130,13 +130,13 @@ ul li,.steps li{padding:3px 0;border:0}
 <h2 id="size">モデルのサイズ</h2>
 <div class="wide"><table class="cmp">
 <tr><td></td><th scope="col">音響モデル</th><th scope="col">データ合計</th><th scope="col">パラメータ数</th></tr>
-<tr><th scope="row">極小版</th><td>15.8 KB</td><td>140.6 KB</td><td>約3万</td></tr>
+<tr><th scope="row">kome.min-tts</th><td>15.8 KB</td><td>140.6 KB</td><td>約3万</td></tr>
 <tr><th scope="row">30KB版</th><td>30.4 KB</td><td>155.1 KB</td><td>約6.5万</td></tr>
 <tr><th scope="row">60KB版</th><td>58.9 KB</td><td>183.6 KB</td><td>約13.6万</td></tr>
 <tr><th scope="row">100KB版</th><td>99.1 KB</td><td>223.8 KB</td><td>約23.8万</td></tr>
 <tr><th scope="row">標準版</th><td>176.2 KB</td><td>300.9 KB</td><td>約38万</td></tr>
 </table></div>
-<p>極小版から100KB版までは、標準版の音響モデル（mame-tts）を教師とする知識蒸留で学習しました。エンコーダとデコーダを各1ブロックに減らして反復使用し、重みの大部分を3ビットに量子化しています。モデルと学習コードは、リポジトリの voice/micro にあります。</p>
+<p>kome.min-tts から100KB版までは、標準版の音響モデル（mame-tts）を教師とする知識蒸留で学習しました。エンコーダとデコーダを各1ブロックに減らして反復使用し、重みの大部分を3ビットに量子化しています。モデルと学習コードは、リポジトリの voice/micro にあります。</p>
 
 <h3>標準版の内訳</h3>
 <table>
@@ -150,7 +150,7 @@ ul li,.steps li{padding:3px 0;border:0}
 
 <h2 id="compare">コンセプト：軽量化の系譜</h2>
 <p>kome-tts は、日本語TTSの軽量化を受け継いだプロジェクトです。</p>
-<img class="tree" src="lineage.svg?v=1baf469e" width="446" height="712" alt="系譜図：Irodori-TTS の合成音声と tiny-voca の波形生成方式から chibi-tts、その知識蒸留で mame-tts、そのモデルを使う kome-tts 標準版、さらに知識蒸留した極小版から100KB版。アクセントは Haqumei、chibi-yomi、kome-tts のアクセント推定モデルの順。漢字の読みはOS標準の辞書機能。サイズは Irodori-TTS 約3.5 GB、tiny-voca 18 MB、chibi-tts 3.1 MB、mame-tts 約634 KB、kome-tts 標準版 300.9 KB、極小版 140.6 KB。">
+<img class="tree" src="lineage.svg?v=babc4d6e" width="446" height="712" alt="系譜図：Irodori-TTS の合成音声と tiny-voca の波形生成方式から chibi-tts、その知識蒸留で mame-tts、そのモデルを使う kome-tts 標準版、さらに知識蒸留した kome.min-tts と30KB版から100KB版。アクセントは Haqumei、chibi-yomi、kome-tts のアクセント推定モデルの順。漢字の読みはOS標準の辞書機能。サイズは Irodori-TTS 約3.5 GB、tiny-voca 18 MB、chibi-tts 3.1 MB、mame-tts 約634 KB、kome-tts 標準版 300.9 KB、kome.min-tts 140.6 KB。">
 <p class="dim">chibi-tts と chibi-yomi は4ビット版、Haqumei は辞書を含む配布パッケージ（macOS版）のサイズです。mame-tts は英語とランタイムを含みます。kome-tts はデータの合計です。</p>
 <div class="wide"><table class="cmp line">
 <tr><td></td><th scope="col">データサイズ</th><th scope="col">パラメータ数</th><th scope="col">読みの<br>文正解率</th><th scope="col">アクセント<br>一致率</th></tr>
@@ -158,7 +158,7 @@ ul li,.steps li{padding:3px 0;border:0}
 <tr><th scope="row"><b>chibi-tts</b><br>chibi-yomi を含む</th><td>約9.9 MB</td><td>約1,480万</td><td>83.5%</td><td>85.6%</td></tr>
 <tr><th scope="row"><b>mame-tts</b><br>日本語部分</th><td>387 KB</td><td>約101万</td><td>79.6%</td><td>80.8%</td></tr>
 <tr><th scope="row"><b>kome-tts</b><br>標準版</th><td>301 KB</td><td>約59万</td><td>81.7%</td><td>83.9%</td></tr>
-<tr class="us"><th scope="row"><b>kome-tts</b><br>極小版</th><td>141 KB</td><td>約24万</td><td>81.7%</td><td>83.9%</td></tr>
+<tr class="us"><th scope="row"><b>kome.min-tts</b><br>最小版</th><td>141 KB</td><td>約24万</td><td>81.7%</td><td>83.9%</td></tr>
 </table></div>
 <p class="dim">Irodori-TTS は32ビット浮動小数点の重みと音声コーデックの合計（パラメータ数はコーデックを除く）、chibi-tts は4ビット版、mame-tts と kome-tts は同じ条件で可逆圧縮した値です。mame-tts は、英語とランタイムを含めた公開時のサイズが約634 KBです。精度はJSUT 1,000文を同じ評価プログラムで測定し、kome-tts はiPhoneの辞書を使用しました。Irodori-TTS の精度は、公開されている指標が異なるため掲載していません。kome-tts のサイズには、OSに内蔵された辞書を含みません。</p>
 <dl>
@@ -183,13 +183,13 @@ ul li,.steps li{padding:3px 0;border:0}
 <dt>OS標準の辞書の利用</dt>
 <dd>読みに関する独自データは、誤読しやすい単語の補正辞書と、数字の読み上げルールのみです。</dd>
 <dt>重み共有</dt>
-<dd>アクセント推定モデルでは、1つのブロックを6回反復して使用します。極小版〜100KB版の音響モデルでは、エンコーダを4回、デコーダを8回反復します。</dd>
+<dd>アクセント推定モデルでは、1つのブロックを6回反復して使用します。kome.min-tts から100KB版までの音響モデルでは、エンコーダを4回、デコーダを8回反復します。</dd>
 <dt>知識蒸留</dt>
-<dd>アクセントは chibi-yomi、極小版〜100KB版の音響モデルは標準版（mame-tts）を教師モデルとして学習しました。</dd>
+<dd>アクセントは chibi-yomi、kome.min-tts から100KB版までの音響モデルは標準版（mame-tts）を教師モデルとして学習しました。</dd>
 <dt>量子化</dt>
-<dd>重みの大部分を、標準版は4ビット、極小版〜100KB版の音響モデルは3ビットで保持しています。量子化を考慮した学習により、劣化を抑えています。</dd>
+<dd>重みの大部分を、標準版は4ビット、kome.min-tts から100KB版までの音響モデルは3ビットで保持しています。量子化を考慮した学習により、劣化を抑えています。</dd>
 <dt>可逆圧縮</dt>
-<dd>量子化した重みと補正辞書をLZMA2（xz形式）で圧縮し、起動時に展開します。値は完全に復元されるため、音質は変わりません。標準版は356 KBから301 KB（約15%減）、極小版は171 KBから141 KB（約18%減）になりました。</dd>
+<dd>量子化した重みと補正辞書をLZMA2（xz形式）で圧縮し、起動時に展開します。値は完全に復元されるため、音質は変わりません。標準版は356 KBから301 KB（約15%減）、kome.min-tts は171 KBから141 KB（約18%減）になりました。</dd>
 </dl>
 
 <h2 id="score">ベンチマーク</h2>
@@ -206,7 +206,7 @@ ul li,.steps li{padding:3px 0;border:0}
 <p>テキストを渡してから、1文すべての音声ができるまでの時間です。短い文なら約0.02秒で応答します。</p>
 <div class="wide"><table class="cmp">
 <tr><td></td><th scope="col">起動</th><th scope="col">短い文<br>（音声2.1秒）</th><th scope="col">長い文<br>（音声9.4秒）</th></tr>
-<tr><th scope="row">極小版</th><td>9 ms</td><td>15 ms</td><td>68 ms</td></tr>
+<tr><th scope="row">kome.min-tts</th><td>9 ms</td><td>15 ms</td><td>68 ms</td></tr>
 <tr><th scope="row">30KB版</th><td>10 ms</td><td>16 ms</td><td>78 ms</td></tr>
 <tr><th scope="row">60KB版</th><td>11 ms</td><td>19 ms</td><td>80 ms</td></tr>
 <tr><th scope="row">100KB版</th><td>13 ms</td><td>23 ms</td><td>99 ms</td></tr>
@@ -263,7 +263,7 @@ afplay out/01.wav</code></pre>
 <dt><a href="https://github.com/simulacra-inc/chibi-yomi">chibi-yomi</a>（simulacra-inc、Apache-2.0）</dt><dd>アクセント推定モデルの教師モデル、補正辞書の参照データ、ブラウザ版のG2P</dd>
 <dt><a href="https://github.com/simulacra-inc/chibi-runtime">chibi-runtime</a>（simulacra-inc、Apache-2.0）</dt><dd>テキスト処理と、ブラウザ版での chibi-yomi の推論</dd>
 <dt><a href="https://github.com/o24s/haqumei">Haqumei</a>（o24s、Apache-2.0）</dt><dd>chibi-tts の学習データの読みとアクセント</dd>
-<dt><a href="https://github.com/shunmoridev/mame-tts">mame-tts</a>（shunmoridev、Apache-2.0）</dt><dd>標準版の音響モデル。極小版の教師モデルと学習コードの一部</dd>
+<dt><a href="https://github.com/shunmoridev/mame-tts">mame-tts</a>（shunmoridev、Apache-2.0）</dt><dd>標準版の音響モデル。kome.min-tts の教師モデルと学習コードの一部</dd>
 <dt><a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>（hexgrad、Apache-2.0）</dt><dd>mame-tts の音響モデルに含まれる英語音声の教師モデル（kome-tts では未使用）</dd>
 </dl>
 <p>評価と学習には、以下のデータを使用しています。データ本体は含みません。</p>
@@ -271,11 +271,11 @@ afplay out/01.wav</code></pre>
 <li><a href="https://sites.google.com/site/shinnosuketakamichi/publication/jsut">JSUT</a>：読みとアクセントの評価</li>
 <li><a href="https://github.com/mmorise/ita-corpus">ITAコーパス</a>：読みの評価</li>
 <li><a href="https://github.com/sbintuitions/Joyo-Kanji-Yomi-Benchmark">JKYB</a>：漢字の読みの評価と、補正辞書の作成（半分ずつ使用）</li>
-<li><a href="https://ja.wikipedia.org/">日本語版ウィキペディア</a>：補正辞書の作成、アクセント推定モデルと極小版の学習</li>
-<li><a href="https://github.com/simulacra-inc/chibi-tts/tree/main/src/chibi_tts/corpus">chibi-tts の例文集</a>（CC0）：アクセント推定モデルと極小版の学習</li>
+<li><a href="https://ja.wikipedia.org/">日本語版ウィキペディア</a>：補正辞書の作成、アクセント推定モデルと kome.min-tts の学習</li>
+<li><a href="https://github.com/simulacra-inc/chibi-tts/tree/main/src/chibi_tts/corpus">chibi-tts の例文集</a>（CC0）：アクセント推定モデルと kome.min-tts の学習</li>
 </ul>
 <p>各プロジェクトの開発者に感謝します。詳細なクレジットと変更点は、リポジトリの NOTICE に記載しています。</p>
 </main>
-<script type="module" src="try.js?v=1baf469e"></script>
+<script type="module" src="try.js?v=babc4d6e"></script>
 </body>
 </html>
