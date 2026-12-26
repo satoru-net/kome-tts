@@ -36,6 +36,9 @@ impl Mini {
         Ok(Self { voice: Voice::open(&unpack(voice)?)?, accent: accent::Accent::open(&unpack(accent)?)? })
     }
 
+    /// Another voice file (voice/micro), the same readings and accents.
+    pub fn set_voice(&mut self, voice: &[u8]) -> Result<(), String> { self.voice = Voice::open(&unpack(voice)?)?; Ok(()) }
+
     pub fn prepare(&self, text: &str) -> String { text.nfkc().collect::<String>().trim().to_string() }
 
     /// The reading with its marks, and which moras are long.

@@ -23,6 +23,8 @@ export async function open(source) {
     get kanji() { return kanji; },
     /** chibi-yomi's GGUF file */
     openReader(b) { if (!x.open_reader(put(b), b.length)) throw new Error("the reading model could not be opened"); kanji = true; },
+    /** a voice file of voice/micro; nothing = the standard voice */
+    openVoice(b) { if (!(b ? x.open_voice(put(b), b.length) : x.open_voice(0, 0))) throw new Error("the voice could not be opened"); },
     /** true where a text cannot be read without the reading model */
     needsReader: t => !kanji && /[\p{Script=Han}々〆ヶ]/u.test(t),
     sentences(t) { const b = enc.encode(t); x.split(put(b), b.length); return answer().split("\n").filter(Boolean); },

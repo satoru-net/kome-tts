@@ -44,6 +44,13 @@ pub extern "C" fn open() -> bool {
     true
 }
 
+/// Another voice file, in a buffer from `alloc`; without bytes the voice inside.
+#[no_mangle]
+pub extern "C" fn open_voice(p: *mut u8, n: usize) -> bool {
+    let b = taken(p, n);
+    APP.with(|a| a.borrow_mut().as_mut().is_some_and(|a| a.mini.set_voice(if b.is_empty() { VOICE } else { &b }).is_ok()))
+}
+
 /// chibi-yomi's GGUF file, in a buffer from `alloc`.
 #[no_mangle]
 pub extern "C" fn open_reader(p: *mut u8, n: usize) -> bool {
