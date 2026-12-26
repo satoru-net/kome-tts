@@ -48,7 +48,7 @@ ul li,.steps li{padding:3px 0;border:0}
 <p>kome-tts（米）は、約301KBのデータで文章を声にする、日本語だけの小さなプログラムの試作です。以前の名前は jmini-tts です。漢字の読みはOSの標準機能の辞書を利用します。端末の中だけで動き、通信はしません。</p>
 <p class="dim">mame-tts と chibi-tts をもとにした非公式の派生版です。声は mame-tts のモデルです。どちらの作者による公認のものでもありません。</p>
 <p>24kHz、女性の声（mio）1つ。ライセンスは Apache-2.0 です。</p>
-<nav aria-label="目次"><a href="source/">ソースコード</a><a href="#listen">聞く</a><a href="#micro">極小版</a><a href="#try">試す</a><a href="#how">仕組み</a><a href="#score">測定結果</a><a href="#use">使い方</a><a href="#origin">声の出どころ</a><a href="#thanks">お礼</a></nav>
+<nav aria-label="目次"><a href="source/">ソースコード</a><a href="#listen">聞く</a><a href="#micro">極小版</a><a href="#try">試す</a><a href="#how">仕組み</a><a href="#score">測定結果</a><a href="#use">使い方</a><a href="#origin">声の出どころ</a><a href="#thanks">謝辞</a></nav>
 
 <h2 id="listen">音声サンプル</h2>
 <p class="dim">Macで、文字から作ったままの声です。</p>
@@ -195,17 +195,27 @@ afplay out/01.wav</code></pre>
 <h2>ライセンス</h2>
 <p><a href="source/">Apache License 2.0</a> です。もとになったものと変えた点は、ソースコードの NOTICE に書いてあります。</p>
 
-<h2 id="thanks">お礼</h2>
-<p>次の公開された成果のおかげで作れました。</p>
+<h2 id="thanks">謝辞</h2>
+<p>本プロジェクトは、以下のプロジェクトの成果を利用・参照しています。</p>
 <dl>
-<dt><a href="https://github.com/shunmoridev/mame-tts">mame-tts</a>（shunmoridev、Apache-2.0）</dt><dd>声のモデル。約202KBまで小さくしたのは mame-tts の成果です。</dd>
-<dt><a href="https://github.com/simulacra-inc/chibi-tts">chibi-tts</a>（simulacra-inc、Apache-2.0）</dt><dd>声のお手本と、音の波を作る方式。</dd>
-<dt><a href="https://github.com/simulacra-inc/chibi-yomi">chibi-yomi</a>（simulacra-inc、Apache-2.0）</dt><dd>アクセントのお手本。ブラウザで試す欄の読み。</dd>
-<dt><a href="https://github.com/simulacra-inc/chibi-runtime">chibi-runtime</a>（simulacra-inc、Apache-2.0）</dt><dd>chibi-yomi を動かす部分。</dd>
-<dt><a href="https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small">Irodori-TTS</a>（Aratako、MIT）</dt><dd>chibi-tts が学習した日本語の合成音声。</dd>
-<dt><a href="https://github.com/n4ze3m/tiny-voca">tiny-voca</a>（Muhammed Nazeem、Apache-2.0）</dt><dd>chibi-tts の出発点になったもの。</dd>
-<dt><a href="https://github.com/o24s/haqumei">Haqumei</a>（o24s、Apache-2.0）</dt><dd>chibi-tts の学習に使われた読みとアクセント。</dd>
+<dt><a href="https://github.com/n4ze3m/tiny-voca">tiny-voca</a>（Muhammed Nazeem、Apache-2.0）</dt><dd>chibi-tts の出発点となった英語TTS</dd>
+<dt><a href="https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small">Irodori-TTS</a>（Aratako、MIT）</dt><dd>chibi-tts の学習に使われた日本語の合成音声</dd>
+<dt><a href="https://github.com/simulacra-inc/chibi-tts">chibi-tts</a>（simulacra-inc、Apache-2.0）</dt><dd>mame-tts の声のお手本と、音の波を作る方式</dd>
+<dt><a href="https://github.com/simulacra-inc/chibi-yomi">chibi-yomi</a>（simulacra-inc、Apache-2.0）</dt><dd>アクセントのモデルと補正表のお手本。ブラウザ版の読み</dd>
+<dt><a href="https://github.com/simulacra-inc/chibi-runtime">chibi-runtime</a>（simulacra-inc、Apache-2.0）</dt><dd>文字の処理と、ブラウザ版で chibi-yomi を動かす部分</dd>
+<dt><a href="https://github.com/o24s/haqumei">Haqumei</a>（o24s、Apache-2.0）</dt><dd>chibi-tts の学習に使われた読みとアクセント</dd>
+<dt><a href="https://github.com/shunmoridev/mame-tts">mame-tts</a>（shunmoridev、Apache-2.0）</dt><dd>標準の声のモデル。極小版の声のお手本と学習プログラムの一部</dd>
+<dt><a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>（hexgrad、Apache-2.0）</dt><dd>mame-tts の声のモデルに含まれる英語の声のお手本（kome-tts では使っていません）</dd>
 </dl>
+<p>評価と学習には、次のデータを使いました。文そのものは含めていません。</p>
+<ul>
+<li><a href="https://sites.google.com/site/shinnosuketakamichi/publication/jsut">JSUT</a>：読みとアクセントの評価</li>
+<li><a href="https://github.com/mmorise/ita-corpus">ITAコーパス</a>：読みの評価</li>
+<li><a href="https://github.com/sbintuitions/Joyo-Kanji-Yomi-Benchmark">JKYB</a>：漢字の読みの評価と、補正表作り（半分ずつ）</li>
+<li><a href="https://ja.wikipedia.org/">日本語版ウィキペディア</a>：補正表作りと、アクセントと極小版の声の学習</li>
+<li><a href="https://github.com/simulacra-inc/chibi-tts/tree/main/src/chibi_tts/corpus">chibi-tts の例文集</a>（CC0）：アクセントと極小版の声の学習</li>
+</ul>
+<p>各プロジェクトの開発者に感謝します。詳しいクレジットと変更点は、ソースコードの NOTICE に書いてあります。</p>
 <p class="dim">前の版：<a href="https://git.satoru.net/chibi-mini-tts/source/">chibi-mini-tts</a></p>
 </main>
 <script type="module" src="try.js"></script>

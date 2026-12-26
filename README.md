@@ -221,12 +221,27 @@ Mac（Apple Silicon）で、48.1秒の声を0.46秒で作れました（実時�
 
 もとの Irodori-TTS と mame-tts の方針に沿ったお願いです。ライセンスに条件を足すものではありません。
 
-## お礼
+## 謝辞
 
-- [mame-tts](https://github.com/shunmoridev/mame-tts)（shunmoridev、Apache-2.0）… 声のモデル
-- [chibi-tts](https://github.com/simulacra-inc/chibi-tts)（simulacra-inc、Apache-2.0）… 声のお手本と、音の波を作る方式
-- [chibi-yomi](https://github.com/simulacra-inc/chibi-yomi)（simulacra-inc、Apache-2.0）… アクセントのお手本
-- [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime)（simulacra-inc、Apache-2.0）… chibi-yomi を動かす部分
-- [Irodori-TTS](https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small)（Aratako、MIT）… chibi-tts が学習した日本語の合成音声
-- [tiny-voca](https://github.com/n4ze3m/tiny-voca)（Muhammed Nazeem、Apache-2.0）… chibi-tts の出発点
-- [Haqumei](https://github.com/o24s/haqumei)（o24s、Apache-2.0）… chibi-tts の学習に使われた読みとアクセント
+本プロジェクトは、以下のプロジェクトの成果を利用・参照しています。
+
+- [tiny-voca](https://github.com/n4ze3m/tiny-voca)（Muhammed Nazeem、Apache-2.0）— chibi-tts の出発点となった英語TTS
+- [Irodori-TTS](https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small)（Aratako、MIT）— chibi-tts の学習に使われた日本語の合成音声
+- [chibi-tts](https://github.com/simulacra-inc/chibi-tts)（simulacra-inc、Apache-2.0）— mame-tts の声のお手本と、音の波を作る方式
+- [chibi-yomi](https://github.com/simulacra-inc/chibi-yomi)（simulacra-inc、Apache-2.0）— アクセントのモデルと補正表のお手本。ブラウザ版の読み
+- [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime)（simulacra-inc、Apache-2.0）— 文字の処理と、ブラウザ版で chibi-yomi を動かす部分
+- [Haqumei](https://github.com/o24s/haqumei)（o24s、Apache-2.0）— chibi-tts の学習に使われた読みとアクセント
+- [mame-tts](https://github.com/shunmoridev/mame-tts)（shunmoridev、Apache-2.0）— 標準の声のモデル。極小版の声のお手本と学習プログラムの一部
+- [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)（hexgrad、Apache-2.0）— mame-tts の声のモデルに含まれる英語の声のお手本（kome-tts では使っていません）
+
+評価と学習には、次のデータを使いました。文そのものは含めていません。
+
+- [JSUT](https://sites.google.com/site/shinnosuketakamichi/publication/jsut) — 読みとアクセントの評価
+- [ITAコーパス](https://github.com/mmorise/ita-corpus) — 読みの評価
+- [JKYB](https://github.com/sbintuitions/Joyo-Kanji-Yomi-Benchmark) — 漢字の読みの評価と、補正表作り（半分ずつ）
+- [日本語版ウィキペディア](https://ja.wikipedia.org/) — 補正表作りと、アクセントと極小版の声の学習
+- [chibi-tts の例文集](https://github.com/simulacra-inc/chibi-tts/tree/main/src/chibi_tts/corpus)（CC0）— アクセントと極小版の声の学習
+
+各プロジェクトの開発者に感謝します。
+
+詳しいクレジットと変更点は [NOTICE](NOTICE) に書いてあります。
