@@ -54,6 +54,7 @@ audio{{display:block;width:100%;height:44px}}
 .line .us td{{font-weight:700}}
 .line .us th,.line .us td{{background:color-mix(in srgb,var(--link) 12%,transparent)}}
 .tree{{display:block;width:100%;max-width:520px;height:auto;margin:20px auto 28px}}
+.cmp small{{color:var(--dim);font-size:13px}}
 .sum th,.sum td{{font-weight:600}}
 dl{{margin:0}}
 dt{{font-weight:600;padding-top:14px;border-top:1px solid var(--line)}}
@@ -210,7 +211,19 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <tr><th scope="row">JKYB：漢字の読み正解率</th><td>97.5%</td><td>97.4%</td><td>96.9%</td></tr>
 </table></div>
 <p class="dim">JSUTは1,000文、ITAは424文。JKYBの値は、kome-tts が補正辞書の作成に使用していない半分、mame-tts が全体での結果です。音声の自然性は未評価です。</p>
-<p>合成速度は、Mac（Apple Silicon）、iPhone 15 Proともに実時間の約105倍です（48.1秒の音声を0.46秒で生成）。</p>
+<h3 id="speed">応答速度</h3>
+<p>テキストを渡してから、1文すべての音声ができるまでの時間です。短い文なら約0.02秒で応答します。</p>
+<div class="wide"><table class="cmp">
+<tr><td></td><th scope="col">起動</th><th scope="col">短い文<br>（音声2.1秒）</th><th scope="col">長い文<br>（音声9.4秒）</th></tr>
+<tr><th scope="row">極小版</th><td>9 ms</td><td>15 ms</td><td>68 ms</td></tr>
+<tr><th scope="row">30KB版</th><td>10 ms</td><td>16 ms</td><td>78 ms</td></tr>
+<tr><th scope="row">60KB版</th><td>11 ms</td><td>19 ms</td><td>80 ms</td></tr>
+<tr><th scope="row">100KB版</th><td>13 ms</td><td>23 ms</td><td>99 ms</td></tr>
+<tr><th scope="row">標準版</th><td>17 ms</td><td>21 ms</td><td>91 ms</td></tr>
+<tr><th scope="row">mame-tts（参考）</th><td>26 ms</td><td>41 ms<br><small>音の出始め 7 ms</small></td><td>179 ms<br><small>音の出始め 9 ms</small></td></tr>
+</table></div>
+<p class="dim">M3 Max搭載のMacで、CPUのみを使用し、41回測定した中央値の目安です。読みとアクセントの処理（短い文で約3 ms）を含みます。起動はモデルの読み込みと展開の時間です。kome-tts はネイティブ版、mame-tts はNode.js版のため、実行環境が異なります。mame-tts はストリーミングに対応しており、文の途中から再生を始められます。kome-tts は1文ずつ合成します。</p>
+<p>iPhone 15 Proでは、標準版で最初の1文が42 msでした。連続して合成した場合の速度は、Mac、iPhoneともに実時間の約105倍です（48.1秒の音声を0.46秒で生成）。</p>
 
 <h2 id="use">使い方</h2>
 <p>ビルド済みのバイナリは配布していません。ソースコードからビルドしてください。macOSでは Rust と Xcode が必要です。</p>
