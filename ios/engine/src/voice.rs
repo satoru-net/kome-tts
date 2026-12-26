@@ -196,7 +196,7 @@ impl Voice {
                 let raw = b.get(at..at + (size * bits).div_ceil(8)).ok_or_else(bad)?;
                 at += raw.len();
                 let m = (1usize << bits) - 1;
-                (0..size).map(|i| { let p = i * bits; ((raw[p >> 3] as usize >> (p & 7) & m) as f32 - m as f32 / 2.0) * s[if ax > 0 { i / per } else { i % ns }] }).collect()
+                (0..size).map(|i| { let p = i * bits; (((raw[p >> 3] as usize | (raw.get((p >> 3) + 1).copied().unwrap_or(0) as usize) << 8) >> (p & 7) & m) as f32 - m as f32 / 2.0) * s[if ax > 0 { i / per } else { i % ns }] }).collect()
             };
             w.insert(t[0].as_str().ok_or_else(bad)?.to_string(), v);
         }
