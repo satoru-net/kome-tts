@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jmini-tts：約301KBで話す日本語音声合成</title>
+<meta name="description" content="漢字の読みにOSの標準機能の辞書を利用し、約301KBのデータで話す日本語だけの音声合成（試作）。音声サンプルとソースコード。">
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--ink:#24211c;--dim:#6a6459;--line:#ddd7ca;--link:#0b5c8a}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--ink:#ece7dc;--dim:#aaa394;--line:#3a3732;--link:#7cc0ea}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:48px 20px 64px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.3;margin:0 0 12px;text-wrap:balance}
+h2{font-size:21px;margin:48px 0 8px}
+p{margin:0 0 12px}
+a{color:var(--link)}
+ol{list-style:none;margin:0;padding:0}
+li{padding:18px 0;border-top:1px solid var(--line)}
+li p{margin-bottom:10px}
+audio{display:block;width:100%;height:44px}
+.cmp{margin-bottom:12px;font-size:15px}
+.cmp th[scope=col]{text-align:right;padding-right:0;color:var(--dim)}
+.cmp td{padding-left:10px}
+.sum th,.sum td{font-weight:600}
+dl{margin:0}
+dt{font-weight:600;padding-top:14px;border-top:1px solid var(--line)}
+dd{margin:2px 0 14px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);font-weight:400}
+td{text-align:right;padding-right:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.try textarea{width:100%;min-height:96px;padding:12px;font:inherit;color:inherit;background:transparent;border:1px solid var(--dim);border-radius:6px}
+button{font:inherit;padding:8px 20px;margin:8px 8px 0 0;color:var(--ink);background:transparent;border:1px solid var(--dim);border-radius:6px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+#go{color:var(--bg);background:var(--link);border-color:var(--link)}
+.dim{color:var(--dim);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>約301KBで話す、日本語の音声合成</h1>
+<p>jmini-tts は、文章を声にする、日本語だけの小さなプログラムの試作です。漢字の読みはOSの標準機能の辞書を利用します。端末の中だけで動き、通信はしません。</p>
+<p class="dim">mame-tts と chibi-tts をもとにした非公式の派生版です。声は mame-tts のモデルです。どちらの作者による公認のものでもありません。</p>
+<p><a href="source/">ソースコードと説明を見る</a></p>
+
+<h2>音声サンプル</h2>
+<p class="dim">Macで、文字から作ったままの声です。</p>
+<ol>
+<li><p id="t1">はじめまして。わたしは、とても小さな音声合成です。</p><audio controls preload="none" src="sample-01.m4a" aria-labelledby="t1"></audio></li>
+<li><p id="t2">今日はいい天気ですね。お散歩に出かけませんか？</p><audio controls preload="none" src="sample-02.m4a" aria-labelledby="t2"></audio></li>
+<li><p id="t3">何をお手伝いしましょうか？</p><audio controls preload="none" src="sample-03.m4a" aria-labelledby="t3"></audio></li>
+<li><p id="t4">五階の会議室で、九月二十日の三時から、一杯だけコーヒーを飲みました。</p><audio controls preload="none" src="sample-04.m4a" aria-labelledby="t4"></audio></li>
+<li><p id="t5">この電車は、新大阪まで停まりません。料金は1,200円です。</p><audio controls preload="none" src="sample-05.m4a" aria-labelledby="t5"></audio></li>
+<li><p id="t6">むかしむかし、あるところに、おじいさんとおばあさんが住んでいました。</p><audio controls preload="none" src="sample-06.m4a" aria-labelledby="t6"></audio></li>
+<li><p id="t7">橋の端で、箸を拾った。小さな豆でも、ちゃんとしゃべれますか？</p><audio controls preload="none" src="sample-07.m4a" aria-labelledby="t7"></audio></li>
+</ol>
+
+<h2>データの大きさ</h2>
+<table>
+<tr><th scope="row">漢字の読み（OSの標準機能を利用）</th><td>0 KB</td></tr>
+<tr><th scope="row">読みの補正</th><td>11 KB</td></tr>
+<tr><th scope="row">アクセント</th><td>114 KB</td></tr>
+<tr><th scope="row">声（mame-tts のモデル）</th><td>176 KB</td></tr>
+<tr class="sum"><th scope="row">合計</th><td>301 KB</td></tr>
+</table>
+<p class="dim">声が変わらない方法で圧縮した大きさです。プログラム本体は別で、データと合わせて1つにすると約1MBです。</p>
+
+<h2>考え方</h2>
+<p>漢字の読みは覚える量が多く、小さくするほど間違いが増えます。OSには初めから大きな辞書が入っているので、読みはOSに任せ、アクセントだけを自作の小さなモデルで決めます。声は、公開されている mame-tts のモデルを使わせてもらいました。</p>
+<table class="cmp">
+<tr><td></td><th scope="col">jmini-tts</th><th scope="col">mame-tts<br>（英語を除く）</th></tr>
+<tr><th scope="row">データの大きさ</th><td>301 KB</td><td>387 KB</td></tr>
+<tr><th scope="row">読みが正しい文（1,000文中）</th><td>817</td><td>796</td></tr>
+<tr><th scope="row">アクセントの一致</th><td>83.9%</td><td>80.8%</td></tr>
+</table>
+<p class="dim">大きさは、同じ方法で圧縮したときのもの。圧縮しないと356 KBと455 KBです。正しさは、jmini-tts はiPhoneの読みで、どちらも同じ採点プログラムで測りました。</p>
+<p>その代わり、jmini-tts は漢字の読みの機能があるOSでしか動きません。<a href="https://github.com/shunmoridev/mame-tts">mame-tts</a> は読みも英語も自分で持ち、ブラウザだけで動きます。ブラウザで使うなら mame-tts が向いています。</p>
+
+<h2>小さくした方法</h2>
+<dl>
+<dt>OSの標準機能の辞書を利用する</dt>
+<dd>自分で持つのは、OSが間違えやすい語の表と、数字の規則だけです。</dd>
+<dt>同じ層を使い回す</dt>
+<dd>アクセントのモデルは、1つの計算の層を6回くり返して使います。</dd>
+<dt>お手本の答えをまねて学ぶ</dt>
+<dd>chibi-yomi が付けたアクセントをまねさせました。</dd>
+<dt>数値を4ビットで持つ</dt>
+<dd>ほとんどの数値を16段階に丸めて保存し、さらに可逆圧縮で約1割縮めました。</dd>
+</dl>
+
+<h2>ブラウザで試す</h2>
+<p>好きな文を入れて押すと、この端末の中で声を作ります。入れた文は送信しません。</p>
+<div class="try">
+<label for="text">読む文</label>
+<textarea id="text" maxlength="500">橋の端で、箸を拾った。</textarea>
+<button id="go" disabled>声を作る</button><button id="stop">止める</button>
+<p id="state" class="dim" role="status">初回だけ約7.8MBを読み込みます。</p>
+</div>
+<p class="dim">ブラウザのプログラムからは、OSの漢字の読みの機能を呼べません。そのため、この欄だけは読みとアクセントに chibi-yomi（6.8MB）を使います。</p>
+
+<h2>動く環境</h2>
+<dl>
+<dt>macOS</dt>
+<dd>動作を確認しました。</dd>
+<dt>iOS、Windows 11（ARM版）</dt>
+<dd>漢字の読みは、前の版で確認しました。今の声では、まだ確かめていません。</dd>
+<dt>Windows（Intel・AMD）</dt>
+<dd>まだ確かめていません。</dd>
+</dl>
+
+<h2>苦手なこと</h2>
+<p>人名、地名、めずらしい語は、読みを間違えることがあります。英単語は1文字ずつ読みます。声は1つだけです。</p>
+
+<h2>もとになったもの</h2>
+<p><a href="https://github.com/shunmoridev/mame-tts">mame-tts</a>（shunmoridev）の声のモデルと、<a href="https://github.com/simulacra-inc/chibi-tts">chibi-tts</a>、<a href="https://github.com/simulacra-inc/chibi-yomi">chibi-yomi</a>、<a href="https://github.com/simulacra-inc/chibi-runtime">chibi-runtime</a>（simulacra-inc）をもとにしています。どれも Apache-2.0 です。</p>
+<p>前の版は <a href="https://git.satoru.net/chibi-mini-tts/source/">chibi-mini-tts</a> です。</p>
+</main>
+<script type="module" src="try.js"></script>
+</body>
+</html>
