@@ -27,6 +27,7 @@ audio{display:block;width:100%;height:44px}
 .line th b{font-size:16px;color:var(--ink)}
 .line .us td{font-weight:700}
 .line .us th,.line .us td{background:color-mix(in srgb,var(--link) 12%,transparent)}
+.tree{display:block;width:100%;max-width:520px;height:auto;margin:20px auto 28px}
 .sum th,.sum td{font-weight:600}
 dl{margin:0}
 dt{font-weight:600;padding-top:14px;border-top:1px solid var(--line)}
@@ -147,6 +148,7 @@ ul li,.steps li{padding:3px 0;border:0}
 
 <h2 id="compare">コンセプト：軽量化の系譜</h2>
 <p>kome-tts は、日本語TTSの軽量化を受け継いだプロジェクトです。</p>
+<img class="tree" src="lineage.svg?v=0c648691" width="446" height="630" alt="系譜図：Irodori-TTS の合成音声と tiny-voca の波形生成方式から chibi-tts、その知識蒸留で mame-tts、そのモデルを使う kome-tts 標準版、さらに知識蒸留した極小版から100KB版。アクセントは Haqumei、chibi-yomi、kome-tts のアクセント推定モデルの順。漢字の読みはOS標準の辞書機能。">
 <div class="wide"><table class="cmp line">
 <tr><td></td><th scope="col">データサイズ</th><th scope="col">パラメータ数</th><th scope="col">読みの<br>文正解率</th><th scope="col">アクセント<br>一致率</th></tr>
 <tr><th scope="row"><b>Irodori-TTS</b><br>v4.1-Small</th><td>約3.5 GB</td><td>約7.7億</td><td>–</td><td>–</td></tr>
@@ -223,13 +225,7 @@ afplay out/01.wav</code></pre>
 <p>人名、地名、専門用語などは誤読することがあります。英単語はアルファベットを1文字ずつ読み上げます。音声は1種類のみです。</p>
 
 <h2 id="origin">音声モデルの学習データ</h2>
-<p>本モデルの音声は、特定の人物の録音ではなく、AIによる合成音声を学習データとしています。系譜は次のとおりです。</p>
-<ol class="steps">
-<li><strong>Irodori-TTS v4.1-Small</strong>（Aratako）：テキストで声質を指定し、学習用の合成音声を生成</li>
-<li><strong>chibi-tts</strong>（simulacra-inc）：その合成音声で学習した軽量な日本語TTS。音声 mio の由来</li>
-<li><strong>mame-tts</strong>（shunmoridev）：chibi-tts からの知識蒸留により、音響モデルをさらに軽量化</li>
-<li><strong>kome-tts</strong>：mame-tts の音響モデルを利用し、読みとアクセントの処理を独自に実装</li>
-</ol>
+<p>本モデルの音声は、特定の人物の録音ではなく、AIによる合成音声を学習データとしています。テキストで声質を指定した Irodori-TTS の合成音声が、chibi-tts、mame-tts を経て、kome-tts に受け継がれています（<a href="#compare">系譜図</a>）。</p>
 <p>mame-tts の README によると、Irodori-TTS の学習に使用された音声データの内訳は公開されていません。商用利用の際は、この点も考慮のうえ、利用者ご自身で判断してください。</p>
 
 <h2>利用上の注意</h2>
@@ -265,6 +261,6 @@ afplay out/01.wav</code></pre>
 </ul>
 <p>各プロジェクトの開発者に感謝します。詳細なクレジットと変更点は、リポジトリの NOTICE に記載しています。</p>
 </main>
-<script type="module" src="try.js?v=133d844d"></script>
+<script type="module" src="try.js?v=0c648691"></script>
 </body>
 </html>
