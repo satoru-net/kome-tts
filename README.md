@@ -17,6 +17,7 @@ mame-tts と chibi-tts をもとにした非公式の派生版です。どちら
 - 「橋の端で、箸を」のようなアクセントの違いを言い分ける
 - 文字から声まで、1秒の声を約0.01秒で作る（Macで測定）
 - 実行時の通信なし
+- 24kHz、女性の声（mio）1つ
 
 ### 大きさ
 
@@ -189,4 +190,22 @@ Mac（Apple Silicon）で、48.1秒の声を0.46秒で作れました（実時�
 
 声は、chibi-tts をお手本に mame-tts の作者が学習させたものです。chibi-tts の日本語の声は、[Irodori-TTS](https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small)（MIT）の合成音声で学習しています。mame-tts の説明によると、Irodori-TTS の学習元の音声の内訳は公開されていません。商用で使うときは、この点も考えて、ご自身で判断してください。
 
-本人の同意のない声まねやなりすまし、だますための音声、偽情報を広める目的には使わないでください。これはお願いであり、ライセンスに条件を足すものではありません。
+特定の人の声を録音したものではなく、chibi-tts の作者が、文章で特徴を指定して Irodori-TTS に作らせた合成音声がお手本です。
+
+### 使うときのお願い
+
+- 本人の同意なく、実在の人の声をまねたり、なりすましたりしないでください。
+- 人をだますための音声や、偽の情報を広める音声を作らないでください。
+- 作った声が、偶然、実在の人の声に似ることがあります。
+
+もとの Irodori-TTS と mame-tts の方針に沿ったお願いです。ライセンスに条件を足すものではありません。
+
+## お礼
+
+- [mame-tts](https://github.com/shunmoridev/mame-tts)（shunmoridev、Apache-2.0）… 声のモデル
+- [chibi-tts](https://github.com/simulacra-inc/chibi-tts)（simulacra-inc、Apache-2.0）… 声のお手本と、音の波を作る方式
+- [chibi-yomi](https://github.com/simulacra-inc/chibi-yomi)（simulacra-inc、Apache-2.0）… アクセントのお手本
+- [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime)（simulacra-inc、Apache-2.0）… chibi-yomi を動かす部分
+- [Irodori-TTS](https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small)（Aratako、MIT）… chibi-tts が学習した日本語の合成音声
+- [tiny-voca](https://github.com/n4ze3m/tiny-voca)（Muhammed Nazeem、Apache-2.0）… chibi-tts の出発点
+- [Haqumei](https://github.com/o24s/haqumei)（o24s、Apache-2.0）… chibi-tts の学習に使われた読みとアクセント

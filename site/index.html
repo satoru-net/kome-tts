@@ -32,6 +32,12 @@ td{text-align:right;padding-right:0;white-space:nowrap;font-variant-numeric:tabu
 button{font:inherit;padding:8px 20px;margin:8px 8px 0 0;color:var(--ink);background:transparent;border:1px solid var(--dim);border-radius:6px;cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
 #go{color:var(--bg);background:var(--link);border-color:var(--link)}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:16px}
+pre{overflow-x:auto;padding:12px;border:1px solid var(--line);border-radius:6px;font-size:14px;line-height:1.6}
+ul,.steps{list-style:disc;margin:0 0 12px;padding-left:1.4em}
+.steps{list-style:decimal}
+ul li,.steps li{padding:3px 0;border:0}
+.wide{overflow-x:auto}
 .dim{color:var(--dim);font-size:15px}
 </style>
 </head>
@@ -40,9 +46,10 @@ button:disabled{opacity:.5;cursor:default}
 <h1>米粒サイズの日本語音声合成</h1>
 <p>kome-tts（米）は、約301KBのデータで文章を声にする、日本語だけの小さなプログラムの試作です。以前の名前は jmini-tts です。漢字の読みはOSの標準機能の辞書を利用します。端末の中だけで動き、通信はしません。</p>
 <p class="dim">mame-tts と chibi-tts をもとにした非公式の派生版です。声は mame-tts のモデルです。どちらの作者による公認のものでもありません。</p>
-<p><a href="source/">ソースコードと説明を見る</a></p>
+<p>24kHz、女性の声（mio）1つ。ライセンスは Apache-2.0 です。</p>
+<nav aria-label="目次"><a href="source/">ソースコード</a><a href="#listen">聞く</a><a href="#try">試す</a><a href="#how">仕組み</a><a href="#score">測定結果</a><a href="#use">使い方</a><a href="#origin">声の出どころ</a><a href="#thanks">お礼</a></nav>
 
-<h2>音声サンプル</h2>
+<h2 id="listen">音声サンプル</h2>
 <p class="dim">Macで、文字から作ったままの声です。</p>
 <ol>
 <li><p id="t1">はじめまして。わたしは、とても小さな音声合成です。</p><audio controls preload="none" src="sample-01.m4a" aria-labelledby="t1"></audio></li>
@@ -53,6 +60,16 @@ button:disabled{opacity:.5;cursor:default}
 <li><p id="t6">むかしむかし、あるところに、おじいさんとおばあさんが住んでいました。</p><audio controls preload="none" src="sample-06.m4a" aria-labelledby="t6"></audio></li>
 <li><p id="t7">橋の端で、箸を拾った。小さな米でも、ちゃんとしゃべれますか？</p><audio controls preload="none" src="sample-07.m4a" aria-labelledby="t7"></audio></li>
 </ol>
+
+<h2 id="try">ブラウザで試す</h2>
+<p>好きな文を入れて押すと、この端末の中で声を作ります。入れた文は送信しません。</p>
+<div class="try">
+<label for="text">読む文</label>
+<textarea id="text" maxlength="500">橋の端で、箸を拾った。</textarea>
+<button id="go" disabled>声を作る</button><button id="stop">止める</button>
+<p id="state" class="dim" role="status">初回だけ約7.8MBを読み込みます。</p>
+</div>
+<p class="dim">ブラウザのプログラムからは、OSの漢字の読みの機能を呼べません。そのため、この欄だけは読みとアクセントに chibi-yomi（6.8MB）を使います。</p>
 
 <h2>データの大きさ</h2>
 <table>
@@ -75,6 +92,15 @@ button:disabled{opacity:.5;cursor:default}
 <p class="dim">大きさは、同じ方法で圧縮したときのもの。圧縮しないと356 KBと455 KBです。正しさは、kome-tts はiPhoneの読みで、どちらも同じ採点プログラムで測りました。</p>
 <p>その代わり、kome-tts は漢字の読みの機能があるOSでしか動きません。<a href="https://github.com/shunmoridev/mame-tts">mame-tts</a> は読みも英語も自分で持ち、ブラウザだけで動きます。ブラウザで使うなら mame-tts が向いています。</p>
 
+<h2 id="how">仕組み</h2>
+<ol class="steps">
+<li><strong>読み</strong>：OSの機能で文を語に切り、読みがなを付けます。macOSとiOSは CFStringTokenizer、Windowsは JapanesePhoneticAnalyzer です。</li>
+<li><strong>補正</strong>：OSが間違えやすい語を表で直し、数字と数え方を規則で読みます。</li>
+<li><strong>アクセント</strong>：小さなモデルが、声の下がる位置と区切りを決めます（約21万個の数値）。</li>
+<li><strong>声</strong>：mame-tts のモデルが、音の長さと、約10ミリ秒ごとの声の設定値を決めます（約38万個の数値）。</li>
+<li><strong>波形</strong>：設定値から、決まった計算で音の波を作ります。chibi-tts から受け継いだ方式です。</li>
+</ol>
+
 <h2>小さくした方法</h2>
 <dl>
 <dt>OSの標準機能の辞書を利用する</dt>
@@ -87,15 +113,29 @@ button:disabled{opacity:.5;cursor:default}
 <dd>ほとんどの数値を16段階に丸めて保存し、さらに可逆圧縮で約1割縮めました。</dd>
 </dl>
 
-<h2>ブラウザで試す</h2>
-<p>好きな文を入れて押すと、この端末の中で声を作ります。入れた文は送信しません。</p>
-<div class="try">
-<label for="text">読む文</label>
-<textarea id="text" maxlength="500">橋の端で、箸を拾った。</textarea>
-<button id="go" disabled>声を作る</button><button id="stop">止める</button>
-<p id="state" class="dim" role="status">初回だけ約7.8MBを読み込みます。</p>
-</div>
-<p class="dim">ブラウザのプログラムからは、OSの漢字の読みの機能を呼べません。そのため、この欄だけは読みとアクセントに chibi-yomi（6.8MB）を使います。</p>
+<h2 id="score">測定結果</h2>
+<p>人が正解を付けた文で、読みとアクセントを調べました。</p>
+<div class="wide"><table class="cmp">
+<tr><td></td><th scope="col">iPhoneの<br>読み</th><th scope="col">Windowsの<br>読み</th><th scope="col">mame-tts</th></tr>
+<tr><th scope="row">JSUT：読みが一致した文</th><td>81.7%</td><td>83.4%</td><td>79.6%</td></tr>
+<tr><th scope="row">JSUT：アクセントの一致</th><td>83.9%</td><td>未測定</td><td>80.8%</td></tr>
+<tr><th scope="row">ITA：読みの一致</th><td>89.4%</td><td>92.9%</td><td>88.9%</td></tr>
+<tr><th scope="row">JKYB：漢字の読み</th><td>97.5%</td><td>97.4%</td><td>96.9%</td></tr>
+</table></div>
+<p class="dim">JSUTは1,000文、ITAは424文。JKYBは、kome-tts は補正表作りに使っていない半分、mame-tts は全体での値です。声の自然さは、まだ数字では測っていません。</p>
+<p>速さは、Mac（Apple Silicon）で48.1秒の声を0.46秒で作れました。実際の時間の約105倍です。</p>
+
+<h2 id="use">使い方</h2>
+<p>まだ完成したアプリは配っていません。ソースコードから作ります。MacにはRustとXcodeが要ります。</p>
+<pre><code>git clone https://git.satoru.net/kome-tts/source/kome-tts.git ~/kome-tts
+cd ~/kome-tts/ios/engine
+cargo build --release --target aarch64-apple-darwin
+cd .. &amp;&amp; mkdir -p out
+swiftc -O -import-objc-header App/mini.h App/Mini.swift App/Tables.swift samples/main.swift \
+  engine/target/aarch64-apple-darwin/release/libchibi_mini.a -o say
+echo '橋の端で、箸を拾った。' | ./say App/Data out
+afplay out/01.wav</code></pre>
+<p>iPhone、Windows、ブラウザでの作り方は、<a href="source/">ソースコードの説明</a>にあります。</p>
 
 <h2>動く環境</h2>
 <dl>
@@ -110,9 +150,39 @@ button:disabled{opacity:.5;cursor:default}
 <h2>苦手なこと</h2>
 <p>人名、地名、めずらしい語は、読みを間違えることがあります。英単語は1文字ずつ読みます。声は1つだけです。</p>
 
-<h2>もとになったもの</h2>
-<p><a href="https://github.com/shunmoridev/mame-tts">mame-tts</a>（shunmoridev）の声のモデルと、<a href="https://github.com/simulacra-inc/chibi-tts">chibi-tts</a>、<a href="https://github.com/simulacra-inc/chibi-yomi">chibi-yomi</a>、<a href="https://github.com/simulacra-inc/chibi-runtime">chibi-runtime</a>（simulacra-inc）をもとにしています。どれも Apache-2.0 です。</p>
-<p>前の版は <a href="https://git.satoru.net/chibi-mini-tts/source/">chibi-mini-tts</a> です。</p>
+<h2 id="origin">声の出どころ</h2>
+<p>特定の人の声を録音したものではなく、AIが作った合成音声をお手本にした声です。次の順に受け継いでいます。</p>
+<ol class="steps">
+<li><strong>Irodori-TTS v4.1-Small</strong>（Aratako）：文章で声の特徴を指定して、お手本の声を作った</li>
+<li><strong>chibi-tts</strong>（simulacra-inc）：その合成音声で学習した、小さな日本語の音声合成。声の名前 mio はここから</li>
+<li><strong>mame-tts</strong>（shunmoridev）：chibi-tts をまねて、声のモデルをさらに小さくした</li>
+<li><strong>kome-tts</strong>：mame-tts の声をそのまま使い、読みとアクセントの部分を作り替えた</li>
+</ol>
+<p>mame-tts の説明によると、Irodori-TTS が学習した音声の内訳は公開されていません。商用で使うときは、この点も考えて、ご自身で判断してください。</p>
+
+<h2>使うときのお願い</h2>
+<ul>
+<li>本人の同意なく、実在の人の声をまねたり、なりすましたりしないでください。</li>
+<li>人をだますための音声や、偽の情報を広める音声を作らないでください。</li>
+<li>作った声が、偶然、実在の人の声に似ることがあります。</li>
+</ul>
+<p class="dim">もとの Irodori-TTS と mame-tts の方針に沿ったお願いです。ライセンスに条件を足すものではありません。</p>
+
+<h2>ライセンス</h2>
+<p><a href="source/">Apache License 2.0</a> です。もとになったものと変えた点は、ソースコードの NOTICE に書いてあります。</p>
+
+<h2 id="thanks">お礼</h2>
+<p>次の公開された成果のおかげで作れました。</p>
+<dl>
+<dt><a href="https://github.com/shunmoridev/mame-tts">mame-tts</a>（shunmoridev、Apache-2.0）</dt><dd>声のモデル。約202KBまで小さくしたのは mame-tts の成果です。</dd>
+<dt><a href="https://github.com/simulacra-inc/chibi-tts">chibi-tts</a>（simulacra-inc、Apache-2.0）</dt><dd>声のお手本と、音の波を作る方式。</dd>
+<dt><a href="https://github.com/simulacra-inc/chibi-yomi">chibi-yomi</a>（simulacra-inc、Apache-2.0）</dt><dd>アクセントのお手本。ブラウザで試す欄の読み。</dd>
+<dt><a href="https://github.com/simulacra-inc/chibi-runtime">chibi-runtime</a>（simulacra-inc、Apache-2.0）</dt><dd>chibi-yomi を動かす部分。</dd>
+<dt><a href="https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small">Irodori-TTS</a>（Aratako、MIT）</dt><dd>chibi-tts が学習した日本語の合成音声。</dd>
+<dt><a href="https://github.com/n4ze3m/tiny-voca">tiny-voca</a>（Muhammed Nazeem、Apache-2.0）</dt><dd>chibi-tts の出発点になったもの。</dd>
+<dt><a href="https://github.com/o24s/haqumei">Haqumei</a>（o24s、Apache-2.0）</dt><dd>chibi-tts の学習に使われた読みとアクセント。</dd>
+</dl>
+<p class="dim">前の版：<a href="https://git.satoru.net/chibi-mini-tts/source/">chibi-mini-tts</a></p>
 </main>
 <script type="module" src="try.js"></script>
 </body>
