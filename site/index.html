@@ -12,6 +12,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "Hiragino Sans
 main{max-width:680px;margin:0 auto;padding:48px 20px 64px}
 h1{font-size:clamp(28px,6vw,40px);line-height:1.3;margin:0 0 12px;text-wrap:balance}
 h2{font-size:21px;margin:48px 0 8px}
+h3{font-size:17px;margin:28px 0 8px}
 p{margin:0 0 12px}
 a{color:var(--link)}
 ol{list-style:none;margin:0;padding:0}
@@ -47,7 +48,7 @@ ul li,.steps li{padding:3px 0;border:0}
 <p>kome-tts（米）は、約301KBのデータで文章を声にする、日本語だけの小さなプログラムの試作です。以前の名前は jmini-tts です。漢字の読みはOSの標準機能の辞書を利用します。端末の中だけで動き、通信はしません。</p>
 <p class="dim">mame-tts と chibi-tts をもとにした非公式の派生版です。声は mame-tts のモデルです。どちらの作者による公認のものでもありません。</p>
 <p>24kHz、女性の声（mio）1つ。ライセンスは Apache-2.0 です。</p>
-<nav aria-label="目次"><a href="source/">ソースコード</a><a href="#listen">聞く</a><a href="#try">試す</a><a href="#how">仕組み</a><a href="#score">測定結果</a><a href="#use">使い方</a><a href="#origin">声の出どころ</a><a href="#thanks">お礼</a></nav>
+<nav aria-label="目次"><a href="source/">ソースコード</a><a href="#listen">聞く</a><a href="#micro">極小版</a><a href="#try">試す</a><a href="#how">仕組み</a><a href="#score">測定結果</a><a href="#use">使い方</a><a href="#origin">声の出どころ</a><a href="#thanks">お礼</a></nav>
 
 <h2 id="listen">音声サンプル</h2>
 <p class="dim">Macで、文字から作ったままの声です。</p>
@@ -59,6 +60,29 @@ ul li,.steps li{padding:3px 0;border:0}
 <li><p id="t5">この電車は、新大阪まで停まりません。料金は1,200円です。</p><audio controls preload="none" src="sample-05.m4a" aria-labelledby="t5"></audio></li>
 <li><p id="t6">むかしむかし、あるところに、おじいさんとおばあさんが住んでいました。</p><audio controls preload="none" src="sample-06.m4a" aria-labelledby="t6"></audio></li>
 <li><p id="t7">橋の端で、箸を拾った。小さな米でも、ちゃんとしゃべれますか？</p><audio controls preload="none" src="sample-07.m4a" aria-labelledby="t7"></audio></li>
+</ol>
+
+<h2 id="micro">極小版：声を15.8KBまで縮める</h2>
+<p>声をどこまで小さくできるかの実験です。日本語とmioの声だけにしぼり、<strong>約11分の1の15.8KB</strong>まで縮めました。読みやアクセントを含めたデータの合計は約141KBです。</p>
+<p>小さくした分、音は少し落ちます。それでも、聞いて確かめた範囲では、言葉はちゃんと聞き取れました。</p>
+<table class="cmp">
+<tr><td></td><th scope="col">標準</th><th scope="col">極小 30KB</th><th scope="col">極小 16KB</th></tr>
+<tr><th scope="row">声</th><td>176.2 KB</td><td>30.4 KB</td><td>15.8 KB</td></tr>
+<tr><th scope="row">データの合計</th><td>300.9 KB</td><td>155.1 KB</td><td>140.6 KB</td></tr>
+<tr><th scope="row">声のモデルの数値</th><td>約38万個</td><td>約6.5万個</td><td>約3万個</td></tr>
+</table>
+<p>標準の声（mame-tts のモデル）をお手本に、その答えをまねさせて学習しました。層を1つに減らして使い回し、数値のほとんどを3ビット（8段階）で持ちます。声のモデルとプログラムは、ソースコードの voice/micro にあります。</p>
+<h3>声 30.4 KB</h3>
+<ol>
+<li><p id="m30-1">はじめまして。わたしは、とても小さな音声合成です。</p><audio controls preload="none" src="micro-30-01.m4a" aria-labelledby="m30-1"></audio></li>
+<li><p id="m30-4">五階の会議室で、九月二十日の三時から、一杯だけコーヒーを飲みました。</p><audio controls preload="none" src="micro-30-04.m4a" aria-labelledby="m30-4"></audio></li>
+<li><p id="m30-7">橋の端で、箸を拾った。小さな米でも、ちゃんとしゃべれますか？</p><audio controls preload="none" src="micro-30-07.m4a" aria-labelledby="m30-7"></audio></li>
+</ol>
+<h3>声 15.8 KB</h3>
+<ol>
+<li><p id="m15-1">はじめまして。わたしは、とても小さな音声合成です。</p><audio controls preload="none" src="micro-15-01.m4a" aria-labelledby="m15-1"></audio></li>
+<li><p id="m15-4">五階の会議室で、九月二十日の三時から、一杯だけコーヒーを飲みました。</p><audio controls preload="none" src="micro-15-04.m4a" aria-labelledby="m15-4"></audio></li>
+<li><p id="m15-7">橋の端で、箸を拾った。小さな米でも、ちゃんとしゃべれますか？</p><audio controls preload="none" src="micro-15-07.m4a" aria-labelledby="m15-7"></audio></li>
 </ol>
 
 <h2 id="try">ブラウザで試す</h2>
