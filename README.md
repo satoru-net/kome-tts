@@ -1,114 +1,92 @@
 # kome-tts
 
-**米粒サイズの日本語音声合成。約301KBのデータで話します**（試作）。
+**音響モデル15.8KBから動作する、日本語専用の軽量音声合成（TTS）エンジン**（試作版）。
 
-漢字の読みはOSの標準機能の辞書を利用します。アクセントは自作の小さなモデル、声は [mame-tts](https://github.com/shunmoridev/mame-tts) のモデルです。端末の中だけで動き、通信はしません。
+漢字の読みにはOS標準の辞書機能を利用し、アクセントは独自の軽量モデルで推定します。オフラインで動作します。
 
-mame-tts と chibi-tts をもとにした非公式の派生版です。どちらの作者が作ったものでも、公認のものでもありません。
+**[ブラウザで試す](https://git.satoru.net/kome-tts/)** — 入力したテキストをその場で合成し、5つのサイズを聞き比べられます。
 
-名前は「米（こめ）」から。Irodori-TTS（彩り）、chibi-tts（ちび）、mame-tts（豆）と続いてきた小さな声の、次の一粒です。以前の名前は jmini-tts です。
+[mame-tts](https://github.com/shunmoridev/mame-tts) と [chibi-tts](https://github.com/simulacra-inc/chibi-tts) をベースにした非公式の派生プロジェクトです。各作者による公式・公認のものではありません。
 
-**[音声サンプルを聞く](https://git.satoru.net/kome-tts/)**
+名称は「米（こめ）」に由来します。Irodori-TTS、chibi-tts、mame-tts と続く軽量化の系譜に連なる、米粒サイズのTTSを目指しています。
 
 ## 特徴
 
-- データは合計で約301KB
-- 漢字の読みは、OSに初めから入っている機能を利用（macOS、iOS、Windows）
-- 「橋の端で、箸を」のようなアクセントの違いを言い分ける
-- 文字から声まで、1秒の声を約0.01秒で作る（Macで測定）
-- 実行時の通信なし
-- 24kHz、女性の声（mio）1つ
+- 音響モデルは15.8KBから176.2KBまでの5サイズ
+- 読みとアクセントを含むデータ合計は、極小版で約141KB、標準版で約301KB
+- 漢字の読みはOS標準の機能を利用（macOS、iOS、Windows）
+- 「橋の端で、箸を」のようなアクセントの違いを再現
+- 合成速度は実時間の約105倍（Mac、標準版）
+- サンプリング周波数 24kHz、女性音声1種（mio）
 
-### 大きさ
+### モデルのサイズ
 
-| 部分 | 内容 | パラメータ | 大きさ | 圧縮前 |
-|---|---|---:|---:|---:|
-| 漢字の読み | OSの標準機能の辞書 | – | 0 | 0 |
-| 読みの補正 | OSが間違えやすい語の表 | – | 10.8 KB | 30.8 KB |
-| アクセント | 自作 | 約21万 | 113.9 KB | 123.0 KB |
-| 声 | mame-tts の chibi-tts-looped-cnn | 約38万 | 176.2 KB | 201.7 KB |
-| **データの合計** | | | **300.9 KB** | |
-
-圧縮はxz（可逆）で、声は1音も変わりません。補正表はiPhone・Mac用の大きさで、Windows用は9.9KBです。
-
-プログラム本体は別です。データと合わせて1つのファイルにすると、Windows（ARM）版で約1.01MBになります。
-
-### 極小版（実験）
-
-声をどこまで小さくできるかの実験です。日本語と mio の声だけにしぼり、標準の声をお手本に学習し直しました。音は少し落ちますが、聞いて確かめた範囲では、言葉は聞き取れます。
-
-| | 標準 | 極小 30KB | 極小 16KB |
+| | 音響モデル | データ合計 | パラメータ数 |
 |---|---:|---:|---:|
-| 声 | 176.2 KB | 30.4 KB | **15.8 KB** |
-| データの合計 | 300.9 KB | 155.1 KB | **140.6 KB** |
-| 声のモデルの数値 | 約38万個 | 約6.5万個 | 約3万個 |
+| **極小版** | **15.8 KB** | **140.6 KB** | 約3万 |
+| 30KB版 | 30.4 KB | 155.1 KB | 約6.5万 |
+| 60KB版 | 58.9 KB | 183.6 KB | 約13.6万 |
+| 100KB版 | 99.1 KB | 223.8 KB | 約23.8万 |
+| 標準版（mame-tts） | 176.2 KB | 300.9 KB | 約38万 |
 
-- 層を1つに減らし、読む側で4回、声の側で8回くり返して使う
-- 数値のほとんどを3ビット（8段階）で持つ
-- 学習は、Macで1万歩ずつ
+データ合計には、アクセント推定モデル（113.9 KB、約21万パラメータ）と補正辞書（10.8 KB、Windows用は9.9 KB）を含みます。いずれも可逆圧縮（xz）後のサイズで、プログラム本体は含みません。
 
-声のファイルを差し替えると使えます（下の「Mac」の手順のあと）。
+極小版は、サイズの限界を検証する実験的なモデルです。標準版に比べて音質はやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。
 
-```sh
-cp -r App/Data data-16kb && cp ../voice/micro/voice-16kb.lzma data-16kb/voice.lzma
-echo '橋の端で、箸を拾った。' | ./say data-16kb out
-```
+## コンセプト
 
-## 考え方
+漢字の読みの推定には多くの語彙情報が必要で、モデルを小さくするほど精度が下がります。そこで、読みはOSに内蔵された辞書を利用し、アクセントのみを独自の軽量モデルで推定する構成にしました。
 
-[chibi-tts](https://github.com/simulacra-inc/chibi-tts) をもっと小さくできないか、から始めた試作です。はじめは声も自分で小さくしていましたが（[chibi-mini-tts](https://git.satoru.net/chibi-mini-tts/source/)、約946KB）、それよりずっと小さい mame-tts が公開されました。そこで、声は mame-tts のものを使わせてもらい、読みとアクセントの部分をさらに小さくしました。
+日本語部分のみを同じ条件で比較した結果です。
 
-漢字の読みは、覚える量が多く、小さくするほど間違いが増えます。OSには初めから大きな辞書が入っているので、そこは自分で持たないことにしました。
-
-日本語の部分だけを、同じ条件で比べるとこうなります。
-
-| | kome-tts | mame-tts（英語を除く） |
+| | kome-tts 標準版 | mame-tts（英語を除く） |
 |---|---:|---:|
-| 声 | 201.7 KB | 201.7 KB（同じもの） |
+| 音響モデル | 201.7 KB | 201.7 KB（同一） |
 | 読みとアクセント | 153.8 KB | 252.8 KB |
-| **そのままの合計** | **355.6 KB** | **454.5 KB** |
-| **同じ方法で圧縮した合計** | **300.9 KB** | **387.0 KB** |
+| **合計（圧縮前）** | **355.6 KB** | **454.5 KB** |
+| **合計（同じ方法で圧縮）** | **300.9 KB** | **387.0 KB** |
 
-その代わり、kome-tts は漢字の読みの機能があるOSでしか動きません。mame-tts は、読みも英語も自分で持ち、ブラウザとNode.jsだけで動きます。**ブラウザで使うなら mame-tts が向いています。**
+一方、kome-tts は読みの取得機能を備えたOSでのみ動作します。mame-tts は読みの推定モデルと英語音声を内蔵し、ブラウザやNode.jsで単体動作します。**ブラウザでの利用には mame-tts が適しています。**
 
 ## 系譜
 
 ```
-Irodori-TTS（お手本の声） ─→ chibi-tts
-tiny-voca ─→ chibi-tts ─→ chibi-tts-looped-cnn（mame-tts の声）─┐
-Haqumei ──→ chibi-yomi ─→ アクセントのモデル（自作） ───────────┼─→ kome-tts
-              OSの標準機能の辞書（漢字の読み） ─────────────────┘
+Irodori-TTS（合成音声） ─→ chibi-tts
+tiny-voca ─→ chibi-tts ─→ chibi-tts-looped-cnn（mame-tts）─┬─→ kome-tts 標準版
+                                                           └─→ 極小版〜100KB版（蒸留）
+Haqumei ──→ chibi-yomi ─→ アクセント推定モデル（独自）
 ```
 
-## 仕組み
+## アーキテクチャ
 
-1. **読み** … OSの機能で、文を語に切って読みがなを付けます（macOS・iOSは `CFStringTokenizer`、Windowsは `JapanesePhoneticAnalyzer`）。数字と数え方は規則で、間違えやすい語は補正表で直します。補正表はOSごとに別です。
-2. **アクセント** … 小さなモデルが「どこで声が下がるか」「どこで区切るか」を決めます。
-3. **声** … mame-tts のモデルが、音の長さと、約10ミリ秒ごとの135個の設定値を決めます。
-4. **波形** … 設定値から、決まった計算で24kHzの音を作ります。chibi-tts と mame-tts から受け継いだ方式です。
+1. **読みの取得** — OSのAPIで文を単語に分割し、読みを取得します（macOS・iOSは `CFStringTokenizer`、Windowsは `JapanesePhoneticAnalyzer`）。
+2. **読みの補正** — 誤読しやすい単語をOS別の補正辞書で修正し、数字と助数詞をルールベースで処理します。
+3. **アクセント推定** — 軽量モデルがアクセント核とアクセント句の境界を推定します。
+4. **音響モデル** — 音素の継続長と、約10ミリ秒ごとの135次元の音響特徴量を予測します。
+5. **ボコーダー** — 音響特徴量から、信号処理で24kHzの波形を生成します。方式は chibi-tts、mame-tts と同じです。
 
-### 小さくした方法
+### モデルの軽量化
 
-| 方法 | 内容 |
+| 手法 | 内容 |
 |---|---|
-| OSの辞書を利用 | 読みのモデルを持たない。モデルの仕事をアクセントにしぼれる |
-| 同じ層の使い回し | アクセントのモデルは、1つの層を6回くり返して使う |
-| お手本をまねる学習（蒸留） | chibi-yomi が付けたアクセントをまねる |
-| 4ビットの数値 | ほとんどの数値を16段階で持つ。丸めた状態でも学習させる |
-| 可逆圧縮 | 数値のかたよりを利用して、さらに約1割縮める |
+| OS標準の辞書の利用 | 読みの推定モデルを持たず、モデルの役割をアクセントに限定 |
+| 重み共有 | アクセント推定モデルは1ブロックを6回反復。極小版〜100KB版の音響モデルは、エンコーダ1ブロックを4回、デコーダ1ブロックを8回反復 |
+| 知識蒸留 | アクセントは chibi-yomi、極小版〜100KB版の音響モデルは標準版（mame-tts）を教師に学習 |
+| 量子化 | 重みの大部分を4ビット（極小版〜100KB版の音響モデルは3ビット）で保持し、量子化を考慮した学習を実施 |
+| 可逆圧縮 | データ全体をxzで圧縮 |
 
 ## 使い方
 
-Rust（1.95で確認）が要ります。
+ビルド済みのバイナリは配布していません。Rust（1.95で確認）が必要です。
 
 ```sh
 git clone https://git.satoru.net/kome-tts/source/kome-tts.git ~/kome-tts
 cd ~/kome-tts/ios/engine
 ```
 
-### Mac
+### macOS
 
-Xcode も要ります。1行に1つの文を渡すと、`01.wav`、`02.wav` … ができます。
+Xcode が必要です。1行に1文を入力すると、`01.wav`、`02.wav` … を出力します。
 
 ```sh
 cargo build --release --target aarch64-apple-darwin
@@ -119,17 +97,24 @@ echo '橋の端で、箸を拾った。' | ./say App/Data out
 afplay out/01.wav
 ```
 
-### iPhone
+サイズを変えるには、音響モデルのファイルを差し替えます（`voice/micro/` に `voice-16kb.lzma`、`30kb`、`60kb`、`100kb` があります）。
+
+```sh
+cp -r App/Data data-16kb && cp ../voice/micro/voice-16kb.lzma data-16kb/voice.lzma
+echo '橋の端で、箸を拾った。' | ./say data-16kb out
+```
+
+### iOS
 
 ```sh
 rustup target add aarch64-apple-ios
 cargo build --release --target aarch64-apple-ios
-open ../ChibiMini.xcodeproj     # 自分のチームとBundle IDを選んで実行
+open ../ChibiMini.xcodeproj     # Team と Bundle ID を設定して実行
 ```
 
 ### Windows
 
-Macで [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) を使って、1つの実行ファイルを作ります。
+macOS上で [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) を使い、単一の実行ファイルをクロスビルドします。
 
 ```sh
 rustup target add aarch64-pc-windows-gnullvm
@@ -143,7 +128,7 @@ kome-tts.exe "今日はいい天気ですね。" out.wav
 
 ### ブラウザ
 
-ブラウザのプログラムからは、OSの漢字の読みの機能を呼べません。`web/` の版は、漢字の読みに chibi-yomi（6.8MB）を足して動かします。
+ブラウザからはOSの読み取得機能を利用できないため、`web/` では読みとアクセントの推定に chibi-yomi（6.8MB）を使用します。
 
 ```sh
 cd ~/kome-tts/web
@@ -151,97 +136,90 @@ rustup target add wasm32-unknown-unknown
 RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target wasm32-unknown-unknown
 ```
 
-## 測定結果
+## ベンチマーク
 
 ### 読みとアクセント
 
-人が正解を付けた文での結果です。kome-tts と mame-tts は、こちらの同じ採点プログラムで測りました。
+人手で正解を付与したデータで評価しました。kome-tts と mame-tts は同じ評価プログラムで測定しています。結果は音響モデルのサイズに依存しません。
 
-| テスト | kome-tts（iPhoneの読み） | kome-tts（Windowsの読み） | mame-tts |
+| データセット | kome-tts（iPhone） | kome-tts（Windows） | mame-tts |
 |---|---:|---:|---:|
-| JSUT 1,000文：読みが一致した文 | 817 | 834 | 796 |
-| JSUT：アクセント型の一致 | 83.9% | 未測定 | 80.8% |
-| ITA 424文：読みの一致 | 89.4% | 92.9% | 88.9% |
-| JKYB 漢字の読み（補正表作りに使っていない半分） | 97.5% | 97.4% | 96.9%（全体） |
+| JSUT 1,000文：読みの文正解率 | 81.7% | 83.4% | 79.6% |
+| JSUT：アクセント一致率 | 83.9% | 未測定 | 80.8% |
+| ITA 424文：読みの正解率 | 89.4% | 92.9% | 88.9% |
+| JKYB：漢字の読み正解率（補正辞書の作成に使用していない半分） | 97.5% | 97.4% | 96.9%（全体） |
 
-アクセントのモデルの答えが、お手本（chibi-yomi）と一致した拍の割合は、iPhoneの区切り方で97.7%、Windowsの区切り方で97.3%です。
+音声の自然性は未評価です。
 
-### 速さ
+### 合成速度
 
-Mac（Apple Silicon）で、48.1秒の声を0.46秒で作れました（実時間の約105倍）。読みにかかる時間は1文あたり約3ミリ秒です。
+Mac（Apple Silicon）で実時間の約105倍です（標準版、48.1秒の音声を0.46秒で生成）。読みとアクセントの処理は1文あたり約4ミリ秒です。
 
-### 動作の確認
+## 動作環境
 
 | OS | 状況 |
 |---|---|
-| macOS | 確認済み。1,439文で、読みとアクセントがPythonの試作と一致 |
-| iOS | 読みは前の版で確認済み。この版の声は、まだiPhoneで確かめていない |
-| Windows 11（ARM版） | 読みは前の版で確認済み。この版の実行ファイルは作れたが、まだ動かしていない |
-| Windows（Intel・AMD） | 未確認 |
+| macOS | 動作確認済み。1,439文で、読みとアクセントが試作版（Python）と一致 |
+| iOS | 読みの取得は旧版で確認済み。現行版での動作は未確認 |
+| Windows 11（ARM64） | 読みの取得は旧版で確認済み。現行版での動作は未確認 |
+| Windows（x64） | 未確認 |
 
-## 制限
+## 制限事項
 
-- 日本語だけです。英単語は1文字ずつ読みます（例：TTS → ティーティーエス）。
-- 人名、地名、めずらしい語は、読みを間違えることがあります。
-- 前後で読みが変わる字を間違えることがあります（例：iPhoneで「辛い思い」を「カライ」）。
-- 補正表はiOSの読みに合わせてあります。macOSは読みが少し違うため、間違いがiOSより増えることがあります。
-- 使う声は1つ（mio）です。
+- 日本語専用です。英単語はアルファベットを1文字ずつ読み上げます（例：TTS → ティーティーエス）。
+- 人名、地名、専門用語などは誤読することがあります。
+- 文脈によって読みが変わる漢字を誤読することがあります（例：iPhoneで「辛い思い」を「カライ」）。
+- 補正辞書はiOS向けに最適化しています。macOSは読みがわずかに異なり、誤読がiOSより増えることがあります。
 
-## フォルダ
+## ディレクトリ構成
 
-- `ios/` … `App/Mini.swift` が読み、`engine/` がアクセントと声（Rust）。Windows用のプログラムもここ
-- `web/` … ブラウザ版
-- `chain/` … 読みの規則と補正表
-- `accent/` … アクセントのモデルの学習と採点
-- `voice/` … mame-tts の声のモデル（変更なし）。`voice/micro/` は極小版の声と学習プログラム
+- `ios/` — `App/Mini.swift` が読みの処理、`engine/` がアクセント推定と音響モデルの推論（Rust）。Windows用のプログラムもここに含みます
+- `web/` — ブラウザ版
+- `chain/` — 読みのルールと補正辞書
+- `accent/` — アクセント推定モデルの学習と評価
+- `voice/` — 標準版の音響モデル（mame-tts、変更なし）。`voice/micro/` は極小版〜100KB版のモデルと学習コード
 
-学習用のプログラムは試作のままで、`~/kome-tts` に置く前提です。学習と評価に使った文は含めていません。
-
-## 関連するもの
-
-- [mame-tts](https://github.com/shunmoridev/mame-tts) … 日本語と英語。声はここから
-- [chibi-tts](https://github.com/simulacra-inc/chibi-tts)、[chibi-yomi](https://github.com/simulacra-inc/chibi-yomi) … 声の元の設計と、アクセントのお手本
-- [chibi-mini-tts](https://git.satoru.net/chibi-mini-tts/source/) … この試作の前の版
+学習コードは試作段階のもので、`~/kome-tts` への配置を前提としています。
 
 ## ライセンス
 
-[Apache License 2.0](LICENSE)。もとになったものと、変えた点は [NOTICE](NOTICE) にあります。
+[Apache License 2.0](LICENSE)。ベースにしたプロジェクトと変更点は [NOTICE](NOTICE) に記載しています。
 
-### 声の出所
+### 音声モデルの学習データ
 
-声は、chibi-tts をお手本に mame-tts の作者が学習させたものです。chibi-tts の日本語の声は、[Irodori-TTS](https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small)（MIT）の合成音声で学習しています。mame-tts の説明によると、Irodori-TTS の学習元の音声の内訳は公開されていません。商用で使うときは、この点も考えて、ご自身で判断してください。
+本モデルの音声は、特定の人物の録音ではなく、AIによる合成音声を学習データとしています。chibi-tts の作者が、テキストで声質を指定して [Irodori-TTS v4.1-Small](https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small)（MIT）で生成した音声が元になっています。
 
-特定の人の声を録音したものではなく、chibi-tts の作者が、文章で特徴を指定して Irodori-TTS に作らせた合成音声がお手本です。
+mame-tts の README によると、Irodori-TTS の学習に使用された音声データの内訳は公開されていません。商用利用の際は、この点も考慮のうえ、利用者ご自身で判断してください。
 
-### 使うときのお願い
+### 利用上の注意
 
-- 本人の同意なく、実在の人の声をまねたり、なりすましたりしないでください。
-- 人をだますための音声や、偽の情報を広める音声を作らないでください。
-- 作った声が、偶然、実在の人の声に似ることがあります。
+- 本人の同意なく、実在の人物の声を模倣したり、なりすましに利用したりしないでください。
+- ディープフェイクなど人を欺く目的や、偽情報の拡散を目的とした音声の生成には利用しないでください。
+- 生成された音声が、意図せず実在の人物の声に類似する可能性があります。
 
-もとの Irodori-TTS と mame-tts の方針に沿ったお願いです。ライセンスに条件を足すものではありません。
+Irodori-TTS と mame-tts の利用方針に沿ったお願いであり、ライセンスに条件を追加するものではありません。
 
 ## 謝辞
 
 本プロジェクトは、以下のプロジェクトの成果を利用・参照しています。
 
 - [tiny-voca](https://github.com/n4ze3m/tiny-voca)（Muhammed Nazeem、Apache-2.0）— chibi-tts の出発点となった英語TTS
-- [Irodori-TTS](https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small)（Aratako、MIT）— chibi-tts の学習に使われた日本語の合成音声
-- [chibi-tts](https://github.com/simulacra-inc/chibi-tts)（simulacra-inc、Apache-2.0）— mame-tts の声のお手本と、音の波を作る方式
-- [chibi-yomi](https://github.com/simulacra-inc/chibi-yomi)（simulacra-inc、Apache-2.0）— アクセントのモデルと補正表のお手本。ブラウザ版の読み
-- [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime)（simulacra-inc、Apache-2.0）— 文字の処理と、ブラウザ版で chibi-yomi を動かす部分
-- [Haqumei](https://github.com/o24s/haqumei)（o24s、Apache-2.0）— chibi-tts の学習に使われた読みとアクセント
-- [mame-tts](https://github.com/shunmoridev/mame-tts)（shunmoridev、Apache-2.0）— 標準の声のモデル。極小版の声のお手本と学習プログラムの一部
-- [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)（hexgrad、Apache-2.0）— mame-tts の声のモデルに含まれる英語の声のお手本（kome-tts では使っていません）
+- [Irodori-TTS](https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small)（Aratako、MIT）— chibi-tts の学習データに使用された日本語の合成音声
+- [chibi-tts](https://github.com/simulacra-inc/chibi-tts)（simulacra-inc、Apache-2.0）— mame-tts の教師モデルとボコーダー
+- [chibi-yomi](https://github.com/simulacra-inc/chibi-yomi)（simulacra-inc、Apache-2.0）— アクセント推定モデルの教師モデル、補正辞書の参照データ、ブラウザ版のG2P
+- [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime)（simulacra-inc、Apache-2.0）— テキスト処理と、ブラウザ版での chibi-yomi の推論
+- [Haqumei](https://github.com/o24s/haqumei)（o24s、Apache-2.0）— chibi-tts の学習データの読みとアクセント
+- [mame-tts](https://github.com/shunmoridev/mame-tts)（shunmoridev、Apache-2.0）— 標準版の音響モデル。極小版などの教師モデルと学習コードの一部
+- [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)（hexgrad、Apache-2.0）— mame-tts の音響モデルに含まれる英語音声の教師モデル（kome-tts では未使用）
 
-評価と学習には、次のデータを使いました。文そのものは含めていません。
+評価と学習には、以下のデータを使用しています。データ本体は含みません。
 
 - [JSUT](https://sites.google.com/site/shinnosuketakamichi/publication/jsut) — 読みとアクセントの評価
 - [ITAコーパス](https://github.com/mmorise/ita-corpus) — 読みの評価
-- [JKYB](https://github.com/sbintuitions/Joyo-Kanji-Yomi-Benchmark) — 漢字の読みの評価と、補正表作り（半分ずつ）
-- [日本語版ウィキペディア](https://ja.wikipedia.org/) — 補正表作りと、アクセントと極小版の声の学習
-- [chibi-tts の例文集](https://github.com/simulacra-inc/chibi-tts/tree/main/src/chibi_tts/corpus)（CC0）— アクセントと極小版の声の学習
+- [JKYB](https://github.com/sbintuitions/Joyo-Kanji-Yomi-Benchmark) — 漢字の読みの評価と、補正辞書の作成（半分ずつ使用）
+- [日本語版ウィキペディア](https://ja.wikipedia.org/) — 補正辞書の作成、アクセント推定モデルと音響モデルの学習
+- [chibi-tts の例文集](https://github.com/simulacra-inc/chibi-tts/tree/main/src/chibi_tts/corpus)（CC0）— アクセント推定モデルと音響モデルの学習
 
 各プロジェクトの開発者に感謝します。
 
-詳しいクレジットと変更点は [NOTICE](NOTICE) に書いてあります。
+詳細なクレジットと変更点は [NOTICE](NOTICE) に記載しています。
