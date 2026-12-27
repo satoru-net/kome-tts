@@ -15,7 +15,7 @@ def pack(b):
     return best
 table = lambda f: "".join(f"{k}\t{v}\n" for k, v in sorted(json.load(open(root + "/chain/" + f)).items())).encode()
 raw = lambda f: open(root + f, "rb").read()
-for name, b in (("voice.lzma", raw("/voice/chibi-tts-looped-cnn.bin")), ("accent.lzma", raw("/accent/accent.bin")), ("fix.lzma", table("fix.json")), ("fix-win.lzma", table("fix-win.json"))):
+for name, b in (("voice.lzma", raw("/voice/kome-voice.bin")), ("accent.lzma", raw("/accent/accent.bin")), ("fix.lzma", table("fix.json")), ("fix-win.lzma", table("fix-win.json"))):
     p = pack(b)
     open(data + name, "wb").write(p)
     print(name, len(b), "->", len(p))

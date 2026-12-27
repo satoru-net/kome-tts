@@ -1,9 +1,7 @@
 // Compares the voices. Every sound is made here, in the browser, when a button is pressed.
 import { open } from "./mini.js";
-// ?new: a voice on trial beside the others
-if (new URLSearchParams(location.search).has("new")) document.getElementById("refs").insertAdjacentHTML("afterbegin", '<button type="button" data-voice="16kb-new" data-name="kome.min-tts 改良候補" aria-pressed="false" style="grid-column:1/-1"><b>kome.min-tts 改良候補</b><span>音響モデル 15.8 KB</span></button>');
 const $ = id => document.getElementById(id), rows = [...document.querySelectorAll("[data-voice]")], chips = [...document.querySelectorAll(".chips button")];
-const FILES = [["kome.wasm", 1.1], ["chibi-yomi-int4.gguf", 6.8]];
+const FILES = [["kome.wasm", 1.0], ["chibi-yomi-int4.gguf", 6.8]];
 const audio = new Audio(), wave = $("wave"), made = new Map();
 let engine, reader, voice = "16kb", shown = null, busy = false, turn = 0, queue = [];
 
@@ -46,7 +44,7 @@ const playing = () => busy || (shown && !audio.paused && audio.src !== SILENT);
 const REF = {
   async mame() {
     const { load } = await import("./ref/mame/src/index.js"), m = await load();
-    return s => m.speak(s, { voice: "mio" }).audio.map(x => Math.max(-1, Math.min(1, x * 1.6)));   // as loud as kome-tts, which makes the same voice 1.6 times louder
+    return s => m.speak(s, { voice: "mio" }).audio.map(x => Math.max(-1, Math.min(1, x * 1.6)));   // as loud as kome-tts, whose engine makes its voice 1.6 times louder
   },
   async chibi() {
     const [tts, yomi, model, words] = await Promise.all([import("./ref/chibi/js/tts.js"), import("./ref/chibi/js/yomi.js"), bytes("ref/chibi/chibi-tts-int4.gguf"), bytes("ref/chibi/words.tsv")]);

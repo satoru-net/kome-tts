@@ -12,11 +12,11 @@
 
 ## 特徴
 
-- 音響モデルは15.8KBから176.2KBまでの5サイズ
-- 読みとアクセントを含むデータ合計は、kome.min-tts で約141KB、標準版で約301KB
+- 音響モデルは15.8KBから58.9KBまでの3サイズ
+- 読みとアクセントを含むデータ合計は、kome.min-tts で約141KB、標準版で約184KB
 - 漢字の読みはOS標準の機能を利用（macOS、iOS、Windows）
 - 「橋の端で、箸を」のようなアクセントの違いを再現
-- 合成速度は実時間の約105倍（Mac、標準版）
+- 短い文なら約0.02秒で合成（Mac、標準版）
 - サンプリング周波数 24kHz、女性音声1種（mio）
 
 ### モデルのサイズ
@@ -25,11 +25,11 @@
 |---|---:|---:|---:|
 | **kome.min-tts** | **15.8 KB** | **140.6 KB** | 約3万 |
 | 30KB版 | 30.4 KB | 155.1 KB | 約6.5万 |
-| 60KB版 | 58.9 KB | 183.6 KB | 約13.6万 |
-| 100KB版 | 99.1 KB | 223.8 KB | 約23.8万 |
-| 標準版 | 176.2 KB | 300.9 KB | 約38万 |
+| **標準版** | **58.9 KB** | **183.7 KB** | 約13.6万 |
 
-データ合計には、アクセント推定モデル（113.9 KB、約21万パラメータ）と補正辞書（10.8 KB、Windows用は9.9 KB）を含みます。いずれも可逆圧縮（xz）後のサイズで、プログラム本体は含みません。標準版の音響モデルには、mame-tts のモデルをそのまま使用しています。
+データ合計には、アクセント推定モデル（113.9 KB、約21万パラメータ）と補正辞書（10.8 KB、Windows用は9.9 KB）を含みます。いずれも可逆圧縮（xz）後のサイズで、プログラム本体は含みません。
+
+標準版の音響モデルは、chibi-tts を直接の教師とする知識蒸留で学習しました。日本語の1音声に絞ることで、58.9 KBに収めています。chibi-tts と同じ80文を合成して比べると、帯域ごとの音量の差は平均で約0.3 dBです。kome.min-tts と30KB版は、mame-tts の音響モデルを教師としています。
 
 **kome.min-tts** は、サイズの限界を検証した最小版です。標準版に比べて音質はやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。
 
@@ -44,10 +44,10 @@ Irodori-TTS から続く軽量化の系譜の中での比較です。
 | Irodori-TTS v4.1-Small | 約3.5 GB | 約7.7億 | – | – | 声質の指定、音声クローニング |
 | chibi-tts（chibi-yomi を含む） | 約9.9 MB | 約1,480万 | 83.5% | 85.6% | 精度が高い。ブラウザ対応 |
 | mame-tts（日本語部分） | 387 KB | 約101万 | 79.6% | 80.8% | 英語対応。ブラウザ、Node.jsで単体動作 |
-| **kome-tts 標準版** | **301 KB** | 約59万 | 81.7% | 83.9% | 日本語専用。OSの辞書を利用 |
+| **kome-tts 標準版** | **184 KB** | 約35万 | 81.7% | 83.9% | 日本語専用。OSの辞書を利用 |
 | **kome.min-tts** | **141 KB** | 約24万 | 81.7% | 83.9% | 同上。音質はやや劣化 |
 
-- Irodori-TTS は32ビット浮動小数点の重みと音声コーデックの合計（パラメータ数はコーデックを除く）、chibi-tts は4ビット版、mame-tts と kome-tts は同じ条件で可逆圧縮した値です。圧縮前は、mame-tts の日本語部分が 454.5 KB、kome-tts 標準版が 355.6 KB です。
+- Irodori-TTS は32ビット浮動小数点の重みと音声コーデックの合計（パラメータ数はコーデックを除く）、chibi-tts は4ビット版、mame-tts と kome-tts は同じ条件で可逆圧縮した値です。圧縮前は、mame-tts の日本語部分が 454.5 KB、kome-tts 標準版が 217.6 KB です。
 - mame-tts は、英語とランタイムを含めた公開時のサイズが約634 KBです。
 - 精度はJSUT 1,000文を同じ評価プログラムで測定し、kome-tts はiPhoneの辞書を使用しました。Irodori-TTS は公開されている指標が異なるため掲載していません。
 - kome-tts のサイズには、OSに内蔵された辞書を含みません。
@@ -58,7 +58,7 @@ kome-tts は読みの取得機能を備えたOSでのみ動作します。**ブ�
 
 ![kome-tts の系譜図](site/lineage.svg)
 
-Irodori-TTS の合成音声から chibi-tts、mame-tts を経て kome-tts に至ります。アクセント推定モデルは chibi-yomi を教師としています。
+Irodori-TTS の合成音声から chibi-tts を経て kome-tts 標準版に至ります。kome.min-tts と30KB版は、さらに mame-tts を経ています。アクセント推定モデルは chibi-yomi を教師としています。
 
 図のサイズは、chibi-tts と chibi-yomi が4ビット版、Haqumei が辞書を含む配布パッケージ（macOS版）、mame-tts が英語とランタイムを含む値、kome-tts がデータの合計です。
 
@@ -68,17 +68,17 @@ Irodori-TTS の合成音声から chibi-tts、mame-tts を経て kome-tts に至
 2. **読みの補正** — 誤読しやすい単語をOS別の補正辞書で修正し、数字と助数詞をルールベースで処理します。
 3. **アクセント推定** — 軽量モデルがアクセント核とアクセント句の境界を推定します。
 4. **音響モデル** — 音素の継続長と、約10ミリ秒ごとの135次元の音響特徴量を予測します。
-5. **ボコーダー** — 音響特徴量から、信号処理で24kHzの波形を生成します。方式は chibi-tts、mame-tts と同じです。
+5. **ボコーダー** — 音響特徴量から、信号処理で24kHzの波形を生成します。方式は chibi-tts と同じです。
 
 ### モデルの軽量化
 
 | 手法 | 内容 |
 |---|---|
 | OS標準の辞書の利用 | 読みの推定モデルを持たず、モデルの役割をアクセントに限定。読みの取得機能がない環境向けには、辞書内蔵版を配布 |
-| 重み共有 | アクセント推定モデルは1ブロックを6回反復。kome.min-tts から100KB版までの音響モデルは、エンコーダ1ブロックを4回、デコーダ1ブロックを8回反復 |
-| 知識蒸留 | アクセントは chibi-yomi、kome.min-tts から100KB版までの音響モデルは標準版（mame-tts）を教師に学習 |
-| 量子化 | 重みの大部分を4ビット（kome.min-tts から100KB版までの音響モデルは3ビット）で保持し、量子化を考慮した学習を実施 |
-| 可逆圧縮 | 量子化した重みと補正辞書をLZMA2（xz形式）で圧縮。標準版は355.6 KB→300.9 KB（約15%減）、kome.min-tts は171.5 KB→140.6 KB（約18%減）。音質は変わらない |
+| 重み共有 | アクセント推定モデルは1ブロックを6回反復。音響モデルは、エンコーダ1ブロックを4回、デコーダ1ブロックを8回反復 |
+| 知識蒸留 | アクセントは chibi-yomi、標準版の音響モデルは chibi-tts、kome.min-tts と30KB版の音響モデルは mame-tts を教師に学習 |
+| 量子化 | 重みの大部分を、アクセント推定モデルは4ビット、音響モデルは3ビットで保持し、量子化を考慮した学習を実施 |
+| 可逆圧縮 | 量子化した重みと補正辞書をLZMA2（xz形式）で圧縮。標準版は217.6 KB→183.7 KB（約16%減）、kome.min-tts は171.5 KB→140.6 KB（約18%減）。音質は変わらない |
 
 ## 辞書内蔵版
 
@@ -114,7 +114,7 @@ echo '橋の端で、箸を拾った。' | ./say App/Data out
 afplay out/01.wav
 ```
 
-サイズを変えるには、音響モデルのファイルを差し替えます（`voice/micro/` に `voice-16kb.lzma`、`30kb`、`60kb`、`100kb` があります）。
+サイズを変えるには、音響モデルのファイルを差し替えます（`voice/micro/` に `voice-16kb.lzma`、`voice-30kb.lzma` があります）。
 
 ```sh
 cp -r App/Data data-16kb && cp ../voice/micro/voice-16kb.lzma data-16kb/voice.lzma
@@ -176,19 +176,17 @@ RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target wasm32-unk
 |---|---:|---:|---:|
 | kome.min-tts | 9 ms | 15 ms | 68 ms |
 | 30KB版 | 10 ms | 16 ms | 78 ms |
-| 60KB版 | 11 ms | 19 ms | 80 ms |
-| 100KB版 | 13 ms | 23 ms | 99 ms |
-| 標準版 | 17 ms | 21 ms | 91 ms |
+| 標準版 | 11 ms | 19 ms | 80 ms |
 | mame-tts（参考） | 26 ms | 41 ms（音の出始め 7 ms） | 179 ms（音の出始め 9 ms） |
 
 - M3 Max搭載のMacで、CPUのみを使用し、41回測定した中央値の目安です。読みとアクセントの処理（短い文で約3 ms）を含みます。起動はモデルの読み込みと展開の時間です。
 - kome-tts はネイティブ版、mame-tts はNode.js版のため、実行環境が異なります。
 - mame-tts はストリーミングに対応しており、文の途中から再生を始められます。kome-tts は1文ずつ合成します。
-- iPhone 15 Proでは、標準版で最初の1文が42 msでした。
+- iPhone 15 Proでは、最初の1文が42 msでした（以前の標準版、音響モデル176.2 KBでの測定）。
 
 ### 合成速度
 
-Mac（M3 Max）、iPhone 15 Proともに、実時間の約105倍です（標準版、48.1秒の音声を0.46秒で生成）。
+Mac（M3 Max）、iPhone 15 Proともに、実時間の約105倍です（以前の標準版、音響モデル176.2 KBでの測定）。
 
 ## 動作環境
 
@@ -196,7 +194,7 @@ Mac（M3 Max）、iPhone 15 Proともに、実時間の約105倍です（標準�
 |---|---|
 | macOS | 動作確認済み。1,439文で、読みとアクセントが試作版（Python）と一致 |
 | iOS | 動作確認済み（iPhone 15 Pro、iOS 27.2.1）。JSUT、ITAの読みの精度は上表のとおり |
-| Windows 11（ARM64） | 動作確認済み（仮想マシン）。確認した7文のうち6文で、音声がmacOS版と完全に一致（残り1文は辞書の違いで「米」の読みが異なったため、補正辞書に追加。追加後の実機確認は未実施） |
+| Windows 11（ARM64） | 動作確認済み（仮想マシン）。確認した7文のうち6文で、音声がmacOS版と完全に一致（以前の標準版の音声で確認。残り1文は辞書の違いで「米」の読みが異なったため、補正辞書に追加。追加後の実機確認は未実施） |
 | Windows（x64） | 未確認 |
 
 ## 制限事項
@@ -212,7 +210,7 @@ Mac（M3 Max）、iPhone 15 Proともに、実時間の約105倍です（標準�
 - `web/` — ブラウザ版
 - `chain/` — 読みのルールと補正辞書
 - `accent/` — アクセント推定モデルの学習と評価
-- `voice/` — 標準版の音響モデル（mame-tts、変更なし）。`voice/micro/` は kome.min-tts から100KB版までのモデルと学習コード
+- `voice/` — `kome-voice.bin` は標準版の音響モデル、`chibi-tts-looped-cnn.bin` は mame-tts の音響モデル（変更なし。kome.min-tts と30KB版の教師）。`voice/micro/` は、kome.min-tts、30KB版のモデルと、各サイズの学習コード
 
 学習コードは試作段階のもので、`~/kome-tts` への配置を前提としています。
 
@@ -240,11 +238,11 @@ Irodori-TTS と mame-tts の利用方針に沿ったお願いであり、ライ�
 
 - [tiny-voca](https://github.com/n4ze3m/tiny-voca)（Muhammed Nazeem、Apache-2.0）— chibi-tts の出発点となった英語TTS
 - [Irodori-TTS](https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small)（Aratako、MIT）— chibi-tts の学習データに使用された日本語の合成音声
-- [chibi-tts](https://github.com/simulacra-inc/chibi-tts)（simulacra-inc、Apache-2.0）— mame-tts の教師モデルとボコーダー
+- [chibi-tts](https://github.com/simulacra-inc/chibi-tts)（simulacra-inc、Apache-2.0）— 標準版の音響モデルの教師モデルとボコーダー
 - [chibi-yomi](https://github.com/simulacra-inc/chibi-yomi)（simulacra-inc、Apache-2.0）— アクセント推定モデルの教師モデル、補正辞書の参照データ、ブラウザ版のG2P
 - [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime)（simulacra-inc、Apache-2.0）— テキスト処理と、ブラウザ版での chibi-yomi の推論
 - [Haqumei](https://github.com/o24s/haqumei)（o24s、Apache-2.0）— chibi-tts の学習データの読みとアクセント
-- [mame-tts](https://github.com/shunmoridev/mame-tts)（shunmoridev、Apache-2.0）— 標準版の音響モデル。kome.min-tts などの教師モデルと学習コードの一部
+- [mame-tts](https://github.com/shunmoridev/mame-tts)（shunmoridev、Apache-2.0）— kome.min-tts と30KB版の教師モデル、音響モデルの構造と学習コードの一部、辞書内蔵版の読み
 - [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)（hexgrad、Apache-2.0）— mame-tts の音響モデルに含まれる英語音声の教師モデル（kome-tts では未使用）
 
 評価と学習には、以下のデータを使用しています。データ本体は含みません。
