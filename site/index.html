@@ -159,7 +159,7 @@ ul li,.steps li{padding:3px 0;border:0}
 <span class="split"><button id="save" type="button">WAVで保存</button><select id="kind" aria-label="保存する形式" title="保存する形式"><option value="wav">WAV</option><option value="mp3">MP3</option></select></span></div>
 <div id="tune" role="group" aria-label="声の調整" hidden>
 <div class="dial"><label for="t-speed">話速</label><span>遅い</span><input type="range" id="t-speed" data-set="speed" min="50" max="250" step="1"><span>速い</span><output id="t-speed-v" for="t-speed"></output></div>
-<div class="dial"><label for="t-pitch">高さ</label><span>低い</span><input type="range" id="t-pitch" data-set="pitch" min="50" max="200" step="1"><span>高い</span><output id="t-pitch-v" for="t-pitch"></output></div>
+<div class="dial"><label for="t-pitch">高さ</label><span>低い</span><input type="range" id="t-pitch" data-set="pitch" min="15" max="200" step="1"><span>高い</span><output id="t-pitch-v" for="t-pitch"></output></div>
 <div class="dial"><label for="t-accent">アクセント</label><span>弱い</span><input type="range" id="t-accent" data-set="accent" min="0" max="200" step="1"><span>強い</span><output id="t-accent-v" for="t-accent"></output></div>
 <div class="dial"><label for="t-timbre">声質</label><span>太い</span><input type="range" id="t-timbre" data-set="timbre" min="65" max="135" step="1"><span>幼い</span><output id="t-timbre-v" for="t-timbre"></output></div>
 <div class="dial"><label for="t-volume">音量</label><span>小さい</span><input type="range" id="t-volume" data-set="volume" min="0" max="300" step="1"><span>大きい</span><output id="t-volume-v" for="t-volume"></output></div>
@@ -176,6 +176,7 @@ ul li,.steps li{padding:3px 0;border:0}
 <div class="dial"><label for="t-muffle">こもり</label><span>なし</span><input type="range" id="t-muffle" data-set="muffle" min="0" max="100" step="1"><span>強い</span><output id="t-muffle-v" for="t-muffle"></output></div>
 <div class="dial"><label for="t-phone">電話の音</label><span>なし</span><input type="range" id="t-phone" data-set="phone" min="0" max="100" step="1"><span>強い</span><output id="t-phone-v" for="t-phone"></output></div>
 <div class="dial"><label for="t-noise">雑音</label><span>なし</span><input type="range" id="t-noise" data-set="noise" min="0" max="100" step="1"><span>強い</span><output id="t-noise-v" for="t-noise"></output></div>
+<div class="dial"><label for="t-breath">仮面の呼吸音</label><span>なし</span><input type="range" id="t-breath" data-set="breath" min="0" max="100" step="1"><span>強い</span><output id="t-breath-v" for="t-breath"></output></div>
 <div class="dial"><label for="t-echo">こだま</label><span>なし</span><input type="range" id="t-echo" data-set="echo" min="0" max="100" step="1"><span>強い</span><output id="t-echo-v" for="t-echo"></output></div>
 <div class="dial"><label for="t-reverb">響き</label><span>なし</span><input type="range" id="t-reverb" data-set="reverb" min="0" max="100" step="1"><span>強い</span><output id="t-reverb-v" for="t-reverb"></output></div>
 </details>
@@ -216,7 +217,7 @@ ul li,.steps li{padding:3px 0;border:0}
 
 <h2 id="compare">コンセプト：軽量化の系譜</h2>
 <p>kome-tts は、日本語TTSの軽量化を受け継いだプロジェクトです。</p>
-<img class="tree" src="lineage.svg?v=60af65a3" width="446" height="672" alt="系譜図：Irodori-TTS の合成音声と tiny-voca の波形生成方式から chibi-tts。chibi-tts からの知識蒸留で mame-tts と、kome-tts の3サイズの音響モデル。音響モデルの構造は mame-tts から。アクセントは Haqumei、chibi-yomi、kome-tts のアクセント推定モデルの順。漢字の読みはOS標準の辞書機能。サイズは Irodori-TTS 約3.5 GB、tiny-voca 18 MB、chibi-tts 3.1 MB、mame-tts 約634 KB、kome.tts 183.7 KB、kome-min.tts 140.5 KB。">
+<img class="tree" src="lineage.svg?v=b894ae16" width="446" height="672" alt="系譜図：Irodori-TTS の合成音声と tiny-voca の波形生成方式から chibi-tts。chibi-tts からの知識蒸留で mame-tts と、kome-tts の3サイズの音響モデル。音響モデルの構造は mame-tts から。アクセントは Haqumei、chibi-yomi、kome-tts のアクセント推定モデルの順。漢字の読みはOS標準の辞書機能。サイズは Irodori-TTS 約3.5 GB、tiny-voca 18 MB、chibi-tts 3.1 MB、mame-tts 約634 KB、kome.tts 183.7 KB、kome-min.tts 140.5 KB。">
 <p class="dim">chibi-tts と chibi-yomi は4ビット版、Haqumei は辞書を含む配布パッケージ（macOS版）のサイズです。mame-tts は英語とランタイムを含みます。kome-tts はデータの合計です。</p>
 <div class="wide"><table class="cmp line">
 <tr><td></td><th scope="col">データサイズ</th><th scope="col">パラメータ数</th><th scope="col">読みの<br>文正解率</th><th scope="col">アクセント<br>一致率</th></tr>
@@ -352,6 +353,6 @@ afplay out/01.wav</code></pre>
 </ul>
 <p>各プロジェクトの開発者に感謝します。詳細なクレジットと変更点は、リポジトリの NOTICE に記載しています。</p>
 </main>
-<script type="module" src="try.js?v=60af65a3"></script>
+<script type="module" src="try.js?v=b894ae16"></script>
 </body>
 </html>

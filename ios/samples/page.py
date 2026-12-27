@@ -177,7 +177,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <span class="split"><button id="save" type="button">WAVで保存</button><select id="kind" aria-label="保存する形式" title="保存する形式"><option value="wav">WAV</option><option value="mp3">MP3</option></select></span></div>
 <div id="tune" role="group" aria-label="声の調整" hidden>
 <div class="dial"><label for="t-speed">話速</label><span>遅い</span><input type="range" id="t-speed" data-set="speed" min="50" max="250" step="1"><span>速い</span><output id="t-speed-v" for="t-speed"></output></div>
-<div class="dial"><label for="t-pitch">高さ</label><span>低い</span><input type="range" id="t-pitch" data-set="pitch" min="50" max="200" step="1"><span>高い</span><output id="t-pitch-v" for="t-pitch"></output></div>
+<div class="dial"><label for="t-pitch">高さ</label><span>低い</span><input type="range" id="t-pitch" data-set="pitch" min="15" max="200" step="1"><span>高い</span><output id="t-pitch-v" for="t-pitch"></output></div>
 <div class="dial"><label for="t-accent">アクセント</label><span>弱い</span><input type="range" id="t-accent" data-set="accent" min="0" max="200" step="1"><span>強い</span><output id="t-accent-v" for="t-accent"></output></div>
 <div class="dial"><label for="t-timbre">声質</label><span>太い</span><input type="range" id="t-timbre" data-set="timbre" min="65" max="135" step="1"><span>幼い</span><output id="t-timbre-v" for="t-timbre"></output></div>
 <div class="dial"><label for="t-volume">音量</label><span>小さい</span><input type="range" id="t-volume" data-set="volume" min="0" max="300" step="1"><span>大きい</span><output id="t-volume-v" for="t-volume"></output></div>
@@ -194,6 +194,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <div class="dial"><label for="t-muffle">こもり</label><span>なし</span><input type="range" id="t-muffle" data-set="muffle" min="0" max="100" step="1"><span>強い</span><output id="t-muffle-v" for="t-muffle"></output></div>
 <div class="dial"><label for="t-phone">電話の音</label><span>なし</span><input type="range" id="t-phone" data-set="phone" min="0" max="100" step="1"><span>強い</span><output id="t-phone-v" for="t-phone"></output></div>
 <div class="dial"><label for="t-noise">雑音</label><span>なし</span><input type="range" id="t-noise" data-set="noise" min="0" max="100" step="1"><span>強い</span><output id="t-noise-v" for="t-noise"></output></div>
+<div class="dial"><label for="t-breath">仮面の呼吸音</label><span>なし</span><input type="range" id="t-breath" data-set="breath" min="0" max="100" step="1"><span>強い</span><output id="t-breath-v" for="t-breath"></output></div>
 <div class="dial"><label for="t-echo">こだま</label><span>なし</span><input type="range" id="t-echo" data-set="echo" min="0" max="100" step="1"><span>強い</span><output id="t-echo-v" for="t-echo"></output></div>
 <div class="dial"><label for="t-reverb">響き</label><span>なし</span><input type="range" id="t-reverb" data-set="reverb" min="0" max="100" step="1"><span>強い</span><output id="t-reverb-v" for="t-reverb"></output></div>
 </details>

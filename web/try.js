@@ -3,26 +3,27 @@ import { open } from "./mini.js";
 const $ = id => document.getElementById(id), rows = [...document.querySelectorAll("[data-voice]")], chips = [...document.querySelectorAll(".chips button")];
 const FILES = [["kome.wasm", 1.0], ["chibi-yomi-int4.gguf", 6.8]];
 // how to speak: in percent, 100 is the voice as it is; gap in seconds
-const PLAIN = { speed: 100, pitch: 100, accent: 100, timbre: 100, volume: 100, gap: .2, flat: false, whisper: 0, low: 0, crowd: 0, shake: 0, wobble: 0, mask: 0, rough: 0, muffle: 0, phone: 0, noise: 0, echo: 0, reverb: 0 };
+const PLAIN = { speed: 100, pitch: 100, accent: 100, timbre: 100, volume: 100, gap: .2, flat: false, whisper: 0, low: 0, crowd: 0, shake: 0, wobble: 0, mask: 0, rough: 0, muffle: 0, phone: 0, noise: 0, breath: 0, echo: 0, reverb: 0 };
 const GROUPS = {
   "基本": {
     "標準": {}, "ゆっくり": { speed: 75, gap: .5 }, "早口": { speed: 160, gap: .1 },
     "落ち着いた声": { speed: 90, pitch: 80, accent: 80, timbre: 90 }, "幼い声": { pitch: 112, timbre: 120 },
-    "感情たっぷり": { speed: 95, accent: 170, gap: .3 }, "ささやき": { speed: 88, accent: 80, gap: .4, whisper: 100 },
+    "感情たっぷり": { speed: 95, accent: 170, gap: .3 }, "ささやき": { speed: 82, accent: 80, gap: .5, whisper: 80 }, "ヒソヒソ声": { speed: 128, volume: 45, pitch: 104, accent: 55, timbre: 106, gap: .15, whisper: 100 },
   },
   "人物": {
-    "眠そう": { speed: 62, volume: 80, pitch: 88, accent: 45, gap: 1 }, "おばあさん": { speed: 68, pitch: 90, accent: 90, timbre: 95, gap: .9, whisper: 35, shake: 65 },
+    "眠そう": { speed: 62, volume: 80, pitch: 88, accent: 45, gap: 1 }, "おばあさん": { speed: 68, pitch: 62, accent: 90, timbre: 95, gap: .9, whisper: 35, shake: 65 },
     "酔っぱらい": { speed: 70, pitch: 85, accent: 150, timbre: 90, gap: .6, wobble: 75 },
-    "大男": { speed: 80, volume: 120, pitch: 58, timbre: 75, gap: .5 }, "犯罪者風（低い声）": { pitch: 64, accent: 70, timbre: 73, gap: .3, mask: 65 },
+    "めっちゃ低い声": { speed: 82, volume: 125, pitch: 25, accent: 70, timbre: 80, gap: .5 }, "大男": { speed: 80, volume: 120, pitch: 34, timbre: 75, gap: .5 }, "犯罪者風（低い声）": { pitch: 37, accent: 70, timbre: 73, gap: .3, mask: 65 },
     "犯罪者風（高い声）": { speed: 105, pitch: 160, accent: 70, timbre: 126, gap: .3, mask: 60 }, "大勢の声": { speed: 88, gap: .5, low: 45, crowd: 100, reverb: 20 },
   },
   "ファンタジー": {
-    "神の声": { speed: 72, pitch: 72, accent: 80, timbre: 84, gap: .9, reverb: 85, echo: 25, low: 45 },
-    "魔王": { speed: 72, volume: 120, pitch: 52, accent: 110, timbre: 68, gap: .7, reverb: 40, low: 80, mask: 20 },
+    "神の声": { speed: 72, pitch: 42, accent: 80, timbre: 84, gap: .9, reverb: 85, echo: 25, low: 45 },
+    "魔王": { speed: 72, volume: 120, pitch: 31, accent: 90, timbre: 68, gap: .7, reverb: 40, low: 80, mask: 20 },
+    "暗黒の仮面": { speed: 78, volume: 120, pitch: 27, accent: 60, timbre: 70, gap: .6, low: 25, mask: 22, muffle: 22, breath: 85, reverb: 18 },
     "妖精": { speed: 105, pitch: 150, accent: 140, timbre: 124, gap: .4, reverb: 60, echo: 35, whisper: 15 },
     "小人": { speed: 125, pitch: 150, accent: 120, timbre: 135 },
     "幽霊": { speed: 60, pitch: 118, accent: 35, timbre: 94, gap: 1.2, reverb: 90, whisper: 70, shake: 35 },
-    "ゾンビ": { speed: 55, volume: 120, pitch: 56, accent: 30, timbre: 78, gap: 1, whisper: 30, wobble: 35, rough: 40 },
+    "ゾンビ": { speed: 55, volume: 120, pitch: 31, accent: 30, timbre: 78, gap: 1, whisper: 30, wobble: 35, rough: 40 },
   },
   "機械": {
     "ロボット": { speed: 95, pitch: 90, timbre: 92, gap: .3, flat: true, mask: 45 }, "壊れたロボット": { speed: 80, pitch: 80, gap: .5, flat: true, mask: 90, rough: 50, wobble: 65 },
@@ -201,6 +202,13 @@ function treated(x, s) {
   if (s.muffle) x = passed(x, 7000 * (330 / 7000) ** on("muffle"));
   return x;
 }
+/** One breath through a mask, in and out: 2.6 seconds. */
+function breathed(loud) {
+  const n = 62400, x = new Float32Array(n), swell = (t, a, b) => t < a || t > b ? 0 : Math.sin(Math.PI * ((t - a) / (b - a)) ** .7) ** 1.3;
+  for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+  const high = passed(passed(x, 900, true), 3400), deep = passed(passed(x, 250, true), 1100), k = loud / (power(high) || 1), q = loud / (power(deep) || 1);
+  return x.map((_, i) => { const t = i / 24000; return high[i] * k * swell(t, .15, 1.1) + deep[i] * q * 1.2 * swell(t, 1.25, 2.5); });
+}
 /** A hall (reverb) and a mountain (echo), each from 0 to 1; the sound gets longer by what still rings. */
 function ringing(x, reverb, echo) {
   const long = x.length + Math.round(24000 * Math.max(reverb && 1 + 4 * reverb, echo && 1 + 3.5 * echo));
@@ -260,13 +268,14 @@ async function sound(v) {
       }
       if (other && (h.timbre || h.volume !== 1)) pcm = e.form(pcm, h.timbre, h.volume);
       if (!pcm.length) continue;
-      const rest = new Float32Array(Math.round(now.gap * 24000));
+      let rest = new Float32Array(Math.round(now.gap * 24000));
+      if (now.breath) rest = joined([rest.subarray(0, rest.length >> 1), breathed(power(pcm) * .9 * now.breath / 100), rest.subarray(rest.length >> 1)]);
       list.push(pcm, rest);
       said.push({ s, begin, length: pcm.length, ...got });
       begin += pcm.length + rest.length;
     }
     if (!list.length) throw new Error("unreadable");
-    list.pop();
+    if (!now.breath) list.pop();   // the last breath is heard
     let pcm = joined(list);
     const body = pcm.length, was = power(pcm);
     if (FX.some(k => now[k])) pcm = even(treated(pcm, now), was);
