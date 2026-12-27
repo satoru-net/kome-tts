@@ -413,15 +413,7 @@ function options() {
   };
   $("gallery").replaceChildren(...Object.keys(GROUPS).flatMap(g => part(g, PRESETS.filter(p => p.group === g))), ...own.length ? part("保存した設定", own, true) : []);
 }
-/** The presets as a list or as pictures. */
-function view(v, keep) {
-  $("gallery").hidden = v !== "icons";
-  $("preset").hidden = v === "icons";
-  for (const b of document.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", b.dataset.view === v);
-  if (keep) try { localStorage.setItem("kome-tts-view", v); } catch { /* for this visit only */ }
-}
-for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => view(b.dataset.view, true);
-{ let v; try { v = localStorage.getItem("kome-tts-view"); } catch { /* the list */ } view(v === "icons" ? v : "list"); }
+$("faces").onclick = () => { const open = $("gallery").hidden; $("gallery").hidden = !open; $("faces").setAttribute("aria-expanded", open); };
 function show() {
   for (const d of dials) { const v = set[d.dataset.set]; d.value = v; $(d.id + "-v").textContent = d.dataset.set === "gap" ? v.toFixed(1) + "秒" : v + "%"; }
   $("flat").checked = set.flat;
@@ -430,6 +422,7 @@ function show() {
   $("preset").value = c ? list().indexOf(c) : "";
   $("preset").lastElementChild.hidden = !!c;
   $("remove").hidden = !own.includes(c);
+  $("faces").innerHTML = picture(c?.name ?? "標準", own.indexOf(c));   // the button wears the face of the voice
   $("plain").disabled = same(set, PLAIN);
   tile?.style.setProperty("--m", 0);
   tile = null;
