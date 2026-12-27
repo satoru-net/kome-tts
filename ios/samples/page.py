@@ -88,19 +88,18 @@ button,select{{font:inherit;cursor:pointer}}
 #voices{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
 #voices button{{display:flex;flex-direction:column;align-items:center;padding:12px 2px 10px;color:#fff;background:#275b43;border:2px solid transparent;border-radius:8px}}
 .pot{{height:84px;display:flex;align-items:center}}
-.pot i{{display:block;height:calc(82px*var(--r))}}
+.pot i{{display:block;height:calc(82px*var(--r));transform-origin:50% 100%;transform:translateY(calc(var(--m,0)*-4px)) scale(calc(1 - var(--m,0)*.03),calc(1 + var(--m,0)*.05))}}
 .pot svg,#kome svg{{display:block;height:100%;width:auto;overflow:visible}}
 {FACE_STYLE}
-.pot .mouth{{display:none}}
 .eyes{{transform-origin:42px 64px;animation:blink 5s infinite}}
 #voices button:nth-child(2) .eyes{{animation-delay:-1.1s}}#voices button:nth-child(3) .eyes{{animation-delay:-2.3s}}#voices button:nth-child(4) .eyes{{animation-delay:-3.2s}}#voices button:nth-child(5) .eyes{{animation-delay:-4.1s}}
 @keyframes blink{{0%,95%,100%{{transform:scaleY(1)}}97.5%{{transform:scaleY(.1)}}}}
 .top{{display:flex;justify-content:space-between;align-items:center;gap:16px}}
 #kome{{--m:0;flex:none;height:clamp(104px,20vw,172px);transform:translateY(calc(var(--m)*-6px))}}
 #kome svg{{filter:drop-shadow(0 0 calc(3px + var(--m)*16px) rgb(111 242 184/.5))}}
-#kome .mouth{{transform-origin:42px 75px;transform:scale(calc(.8 + var(--m)*.5),calc(.3 + var(--m)*1.2));opacity:min(1,calc(var(--m)*12))}}
-#kome .smile{{opacity:calc(1 - var(--m)*12)}}
-@media (prefers-reduced-motion:reduce){{.eyes{{animation:none}}#kome{{transform:none}}}}
+.mouth{{transform-origin:42px 75px;transform:scale(calc(.8 + var(--m,0)*.5),calc(.3 + var(--m,0)*1.2));opacity:min(1,calc(var(--m,0)*12))}}
+.smile{{opacity:calc(1 - var(--m,0)*12)}}
+@media (prefers-reduced-motion:reduce){{.eyes{{animation:none}}#kome,.pot i{{transform:none}}}}
 .kb{{font-size:clamp(15px,4vw,24px);font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}}
 .kb small{{font-size:.6em;font-weight:400;margin-left:.15em}}
 @media (max-width:480px){{.kb small{{display:block;font-size:12px;margin:-3px 0 0;text-align:center}}}}

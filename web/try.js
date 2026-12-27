@@ -94,7 +94,9 @@ function draw() {
   }
   let m = 0;
   if (p && !audio.paused && at > 0) { const k = Math.floor(at * p.length); for (let j = Math.max(0, k - 600); j < Math.min(p.length, k + 600); j += 5) m = Math.max(m, Math.abs(p[j])); }
-  $("kome").style.setProperty("--m", Math.min(1, m * 1.3).toFixed(2));
+  m = Math.min(1, m * 1.3).toFixed(2);
+  $("kome").style.setProperty("--m", m);
+  for (const b of rows) b.style.setProperty("--m", b.dataset.voice === voice ? m : 0);   // the grain on the chosen button talks too
   wave.setAttribute("aria-valuenow", Math.round(at * 100));
 }
 const place = () => shown && audio.src === shown.url && audio.duration > 0 ? Math.min(1, audio.currentTime / audio.duration) : 0;
