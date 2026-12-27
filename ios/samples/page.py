@@ -110,7 +110,7 @@ button,select{{font:inherit;cursor:pointer}}
 #state{{min-height:1.8em;margin:12px 0 0;font-size:15px;color:#dbe8e0}}
 header :focus-visible{{outline:3px solid #f2c14e;outline-offset:2px}}
 @media (hover:hover){{.chips button:hover,.bar button:not(#go):hover{{border-color:#fff}}#voices button:not([aria-pressed=true]):hover{{border-color:#7fa28f}}}}
-@media (max-width:480px){{.in{{padding-top:28px}}#voices{{gap:4px;grid-template-columns:repeat(3,minmax(0,1fr))}}.name{{font-size:11px;letter-spacing:-.03em}}.pot{{height:72px}}.pot i{{height:calc(72px*var(--r))}}.bar #go,.bar #all{{flex:1 1 40%}}}}
+@media (max-width:480px){{.in{{padding-top:28px}}.fit{{font-size:13px}}.fit th,.fit td{{padding-left:3px;padding-right:3px;white-space:nowrap}}#voices{{gap:4px;grid-template-columns:repeat(3,minmax(0,1fr))}}.name{{font-size:11px;letter-spacing:-.03em}}.pot{{height:72px}}.pot i{{height:calc(72px*var(--r))}}.bar #go,.bar #all{{flex:1 1 40%}}}}
 nav{{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:16px}}
 pre{{overflow-x:auto;padding:12px;border:1px solid var(--line);border-radius:6px;font-size:14px;line-height:1.6}}
 ul,.steps{{list-style:disc;margin:0 0 12px;padding-left:1.4em}}
@@ -215,12 +215,12 @@ ul li,.steps li{{padding:3px 0;border:0}}
 
 <h2 id="score">ベンチマーク</h2>
 <p>人手で正解を付与したデータで、読みとアクセントの精度を評価しました。</p>
-<div class="wide"><table class="cmp">
-<tr><td></td><th scope="col">kome-tts<br>（iPhone）</th><th scope="col">kome-tts<br>（Windows）</th><th scope="col">chibi-tts</th><th scope="col">mame-tts</th></tr>
-<tr><th scope="row">JSUT：読みの文正解率</th><td>81.7%</td><td>83.4%</td><td>83.1%</td><td>79.6%</td></tr>
-<tr><th scope="row">JSUT：アクセント一致率</th><td>83.9%</td><td>未測定</td><td>85.3%</td><td>80.8%</td></tr>
-<tr><th scope="row">ITA：読みの正解率</th><td>89.4%</td><td>92.9%</td><td>90.6%</td><td>88.9%</td></tr>
-<tr><th scope="row">JKYB：漢字の読み正解率</th><td>97.5%</td><td>97.4%</td><td>97.2%</td><td>96.9%</td></tr>
+<div class="wide"><table class="cmp fit">
+<tr><td></td><th scope="col">kome-tts<br>iPhone</th><th scope="col">kome-tts<br>Windows</th><th scope="col">chibi<br>-tts</th><th scope="col">mame<br>-tts</th></tr>
+<tr><th scope="row">JSUT<br><small>読み（文）</small></th><td>81.7%</td><td>83.4%</td><td>83.1%</td><td>79.6%</td></tr>
+<tr><th scope="row">JSUT<br><small>アクセント</small></th><td>83.9%</td><td>未測定</td><td>85.3%</td><td>80.8%</td></tr>
+<tr><th scope="row">ITA<br><small>読み（文）</small></th><td>89.4%</td><td>92.9%</td><td>90.6%</td><td>88.9%</td></tr>
+<tr><th scope="row">JKYB<br><small>漢字の読み</small></th><td>97.5%</td><td>97.4%</td><td>97.2%</td><td>96.9%</td></tr>
 </table></div>
 <p class="dim">JSUTは1,000文、ITAは424文。JKYBの値は、kome-tts が補正辞書の作成に使用していない半分、chibi-tts と mame-tts が全体での結果です。chibi-tts は、chibi-yomi を含む配布版（4ビット）で測定しました。音声の自然性は未評価です。</p>
 <h3 id="speed">応答速度</h3>

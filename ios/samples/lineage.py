@@ -23,7 +23,7 @@ def draw():
     o.append('<rect x="6" y="412" width="434" height="250" rx="16" class="f"/>')
     o.append(f'<g transform="translate(378 376) scale(.62)">{FACE_PARTS}</g><text x="262" y="437" class="t">kome-tts</text>')
     for x in (118, 192, 349): o.append(f'<path d="M{x} 404V443" class="a"/><path d="M{x - 5} 442h10l-5 8z" class="h"/>')
-    box(16, 450, 112, 96, "kome-min.tts", "140.5 KB|声 15.8 KB|ほかに kome-30k.tts", "y", 13.5); box(136, 450, 112, 96, "kome.tts", "183.7 KB|声 58.9 KB", "w", 15); box(258, 450, 170, 96, "アクセント推定モデル", "113.9 KB|約21万パラメータ", "w", 14)
+    box(16, 450, 112, 96, "kome-min.tts", "140.5 KB|声 15.8 KB|＋ kome-30k.tts", "y", 13.5); box(136, 450, 112, 96, "kome.tts", "183.7 KB|声 58.9 KB", "w", 15); box(258, 450, 170, 96, "アクセント推定モデル", "113.9 KB|約21万パラメータ", "w", 14)
     box(16, 558, 412, 90, "漢字の読み", "10.8 KB|補正辞書のみ（OS標準の辞書機能を利用）", "w")
     return "".join(o)
 STYLE = '''.b{fill:#fff;stroke:#b9c9c0;stroke-width:1.5}.b.w{stroke:none}.b.y{fill:#f2c14e;stroke:none}.f{fill:#1d4a35}
