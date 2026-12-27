@@ -211,13 +211,13 @@ ul li,.steps li{padding:3px 0;border:0}
 <p class="dim">JSUTは1,000文、ITAは424文。JKYBの値は、kome-tts が補正辞書の作成に使用していない半分、chibi-tts と mame-tts が全体での結果です。chibi-tts は、chibi-yomi を含む配布版（4ビット）で測定しました。音声の自然性は未評価です。</p>
 <h3 id="speed">応答速度</h3>
 <p>テキストを渡してから、1文すべての音声ができるまでの時間です。短い文なら約0.02秒で応答します。</p>
-<div class="wide"><table class="cmp">
-<tr><td></td><th scope="col">起動</th><th scope="col">短い文<br>（音声約2秒）</th><th scope="col">長い文<br>（音声約9.5秒）</th></tr>
+<div class="wide"><table class="cmp fit">
+<tr><td></td><th scope="col">起動</th><th scope="col">短い文<br><small>音声 約2秒</small></th><th scope="col">長い文<br><small>音声 約9.5秒</small></th></tr>
 <tr><th scope="row">kome-min.tts</th><td>9 ms</td><td>16 ms</td><td>71 ms</td></tr>
 <tr><th scope="row">kome-30k.tts</th><td>9 ms</td><td>16 ms</td><td>75 ms</td></tr>
 <tr><th scope="row">kome.tts</th><td>11 ms</td><td>19 ms</td><td>83 ms</td></tr>
-<tr><th scope="row">chibi-tts（参考）</th><td>35 ms</td><td>25 ms</td><td>175 ms</td></tr>
-<tr><th scope="row">mame-tts（参考）</th><td>26 ms</td><td>41 ms<br><small>音の出始め 7 ms</small></td><td>179 ms<br><small>音の出始め 9 ms</small></td></tr>
+<tr><th scope="row">chibi-tts<br><small>参考</small></th><td>35 ms</td><td>25 ms</td><td>175 ms</td></tr>
+<tr><th scope="row">mame-tts<br><small>参考</small></th><td>26 ms</td><td>41 ms<br><small>音の出始め 7 ms</small></td><td>179 ms<br><small>音の出始め 9 ms</small></td></tr>
 </table></div>
 <p class="dim">M3 Max搭載のMacで、CPUのみを使用し、41回測定した中央値の目安です。読みとアクセントの処理（短い文で約3 ms）を含みます。起動はモデルの読み込みと展開の時間です。kome-tts はネイティブ版、chibi-tts（4ビット版、読みの処理を含む）と mame-tts はNode.js版のため、実行環境が異なります。mame-tts はストリーミングに対応しており、文の途中から再生を始められます。kome-tts は1文ずつ合成します。</p>
 <p>iPhone 15 Proでは、最初の1文が42 msでした（以前の kome.tts、音響モデル176.2 KBでの測定）。</p>
