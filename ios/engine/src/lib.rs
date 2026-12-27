@@ -21,8 +21,46 @@ pub fn unpack(b: &[u8]) -> Result<Vec<u8>, String> {
     Ok(out)
 }
 
-/// The voice file is quiet.
-const GAIN: f32 = 1.6;
+/// How loud every sentence is made: the mean level of its sounding parts, in dB.
+const LEVEL: f32 = -18.0;
+
+/// The gain that brings a sentence to LEVEL. The mean of the levels in dB, so that one sharp peak counts little.
+fn gain(pcm: &[f32]) -> f32 {
+    let db: Vec<f32> = pcm.chunks_exact(480).map(|c| 10.0 * (c.iter().map(|x| x * x).sum::<f32>() / 480.0 + 1e-10).log10()).collect();
+    let top = db.iter().fold(-100f32, |a, x| a.max(*x));
+    let on: Vec<f32> = db.into_iter().filter(|x| *x > top - 25.0).collect();
+    let mean = on.iter().sum::<f32>() / on.len().max(1) as f32;
+    10f32.powf((LEVEL - mean) / 20.0).clamp(0.5, 2.5)
+}
+
+/// Every sentence equally loud; only around a peak that would clip is it turned down, 5 ms ahead of it and back within about 60 ms.
+fn level(pcm: &mut [f32]) {
+    let gain = gain(pcm);
+    const TOP: f32 = 0.97;
+    const AHEAD: usize = 120;
+    let need: Vec<f32> = pcm.iter().map(|x| (TOP / (x.abs() * gain).max(TOP)).min(1.0)).collect();
+    // the smallest gain needed within the next 5 ms, let go slowly, then smoothed over 5 ms
+    let mut hold = vec![1f32; pcm.len()];
+    let mut line = std::collections::VecDeque::new();
+    let mut now = 1f32;
+    for i in 0..pcm.len() + AHEAD {
+        if i < pcm.len() {
+            while line.back().is_some_and(|&k: &usize| need[k] >= need[i]) { line.pop_back(); }
+            line.push_back(i);
+        }
+        if i < AHEAD { continue }
+        let at = i - AHEAD;
+        while line.front().is_some_and(|&k| k < at) { line.pop_front(); }
+        let low = line.front().map_or(1.0, |&k| need[k]);
+        now = low.min(now + (1.0 - now) * 0.0015);
+        hold[at] = now;
+    }
+    let mut sum = AHEAD as f64;
+    for i in 0..pcm.len() {
+        sum += hold[i] as f64 - if i >= AHEAD { hold[i - AHEAD] as f64 } else { 1.0 };
+        pcm[i] = (pcm[i] * gain * (sum / AHEAD as f64) as f32).clamp(-0.99, 0.99);
+    }
+}
 
 pub struct Mini { voice: Voice, accent: accent::Accent }
 
@@ -72,9 +110,7 @@ pub fn utter(voice: &Voice, text: &str, y: &str, long: &[bool], speed: f32, seed
     if ids.len() > 1000 { return Err("too long".into()) }
     // 1 = "mio"
     let mut pcm = voice.sound(&ids, &stress, &Say { voice: 1, speed, shift: 0.0, range: 1.0, seed }, true)?;
-    let top = pcm.iter().fold(0f32, |a, x| a.max(x.abs()));
-    let gain = GAIN.min(0.99 / top.max(1e-6));
-    pcm.iter_mut().for_each(|x| *x *= gain);
+    level(&mut pcm);
     Ok(pcm)
 }
 

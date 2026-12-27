@@ -20,7 +20,7 @@ kome.say("東雲さんです。", { reading: "シノノメサンデ'ス" });    
 | `voice-16kb.lzma` | 音響モデル（kome-min.tts） | 15.8 KB |
 | `mame-yomi.lzma` | 漢字の読みとアクセント（mame-tts のモデルを可逆圧縮） | 213.1 KB |
 | `words.lzma` | 英単語の読み（chibi-yomi の words.tsv を可逆圧縮）。不要なら `load({ words: null })` | 54.4 KB |
-| `kome.wasm` | 音声合成エンジン。ソースは `wasm/` | 463 KB |
+| `kome.wasm` | 音声合成エンジン。ソースは `wasm/` | 468 KB |
 | `mame-yomi.js`、`matmul.js` | 読みの実行コード（mame-tts、変更なし） | 18.5 KB |
 
 - WebAssembly SIMD に対応したブラウザ、または Node.js が必要です。確認済みの環境は、macOS の Node.js 26 と Chrome です。

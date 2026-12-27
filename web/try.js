@@ -44,7 +44,7 @@ const playing = () => busy || (shown && !audio.paused && audio.src !== SILENT);
 const REF = {
   async mame() {
     const { load } = await import("./ref/mame/src/index.js"), m = await load();
-    return s => m.speak(s, { voice: "mio" }).audio.map(x => Math.max(-1, Math.min(1, x * 1.6)));   // as loud as kome-tts, whose engine makes its voice 1.6 times louder
+    return s => m.speak(s, { voice: "mio" }).audio.map(x => Math.max(-1, Math.min(1, x * 1.6)));   // its voice file is quiet: about as loud as kome-tts
   },
   async chibi() {
     const [tts, yomi, model, words] = await Promise.all([import("./ref/chibi/js/tts.js"), import("./ref/chibi/js/yomi.js"), bytes("ref/chibi/chibi-tts-int4.gguf"), bytes("ref/chibi/words.tsv")]);

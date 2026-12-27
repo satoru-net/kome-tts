@@ -6,7 +6,7 @@ This is an unofficial derivative of the following works. It is not made or endor
 - mame-tts, Copyright 2026 shunmoridev (Apache-2.0)  https://github.com/shunmoridev/mame-tts
   voice/chibi-tts-looped-cnn.bin is its voice model, unchanged. It is kept for comparison and for the early training code.
   ios/engine/src/voice.rs is a port of its src/chibi-tts-looped-cnn.js to Rust.
-  Changes: whole sentences only (no streaming), another source of random numbers; the sound is made 1.6 times louder.
+  Changes: whole sentences only (no streaming), another source of random numbers; every sentence is brought to the same loudness.
   voice/micro/student.py is its training/chibi-tts-looped-cnn/student.py, unchanged.
   standalone/mame-yomi.js and standalone/matmul.js are its src files, unchanged; standalone/mame-yomi.lzma is its
   models/mame-yomi.bin, compressed without loss. The rule for long vowels in standalone/index.js comes from its voice code.
