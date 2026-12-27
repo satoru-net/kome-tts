@@ -8,6 +8,7 @@ os.makedirs(OUT, exist_ok=True)
 L = open(H + "/text.txt").read().strip().split("\n")
 # file name, folder of micro/, name, voice bytes, parameters
 V = [("16kb", "q15-e", "kome.min-tts", 15808, "約3万"), ("30kb", "q30-e", "30KB版", 30368, "約6.5万"),
+     ("40kb", "q40-e", "40KB版", 39344, "約8.7万"),
      ("standard", "q60-e2", "標準版", 58948, "約13.6万")]
 REST = 113904 + 10812     # accents and corrections
 SHORT = ["あいさつ", "天気", "お手伝い", "数字と助数詞", "電車と料金", "昔話", "橋・端・箸"]
@@ -30,7 +31,7 @@ open(OUT + "/index.html", "w").write(f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>kome-tts：音響モデル15.8KBの日本語音声合成</title>
-<meta name="description" content="音響モデル15.8KBの kome.min-tts から標準版まで、5つのサイズをブラウザで試せる、日本語専用の軽量音声合成（試作版）。音声サンプルとソースコード。">
+<meta name="description" content="音響モデル15.8KBの kome.min-tts から標準版まで、4つのサイズをブラウザで試せる、日本語専用の軽量音声合成（試作版）。音声サンプルとソースコード。">
 <style>
 :root{{color-scheme:light dark;--bg:#fff;--ink:#1c2420;--dim:#5b6760;--line:#d9e0dc;--link:#1b6b48}}
 @media (prefers-color-scheme:dark){{:root{{--bg:#131816;--ink:#e6ece8;--dim:#9daaa3;--line:#2f3a35;--link:#7fd0a6}}}}
@@ -78,7 +79,7 @@ button,select{{font:inherit;cursor:pointer}}
 #refs button{{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:12px 14px;border:2px solid transparent;border-radius:8px;background:#285a43;color:#fff;font:inherit;text-align:left;cursor:pointer}}
 #refs b{{font-size:17px}}#refs span{{font-size:13px;color:#c3d7cb}}
 #refs button[aria-pressed=true]{{background:#fff;color:#1d4a35;border-color:#f2c14e}}#refs button[aria-pressed=true] span{{color:#3c5a4a}}
-#voices{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+#voices{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
 #voices button{{display:flex;flex-direction:column;align-items:center;padding:12px 2px 10px;color:#fff;background:#275b43;border:2px solid transparent;border-radius:8px}}
 .pot{{height:84px;display:flex;align-items:center}}
 .pot i{{display:block;height:calc(82px*var(--r))}}
@@ -110,7 +111,7 @@ button,select{{font:inherit;cursor:pointer}}
 #state{{min-height:1.8em;margin:12px 0 0;font-size:15px;color:#dbe8e0}}
 header :focus-visible{{outline:3px solid #f2c14e;outline-offset:2px}}
 @media (hover:hover){{.chips button:hover,.bar button:not(#go):hover{{border-color:#fff}}#voices button:not([aria-pressed=true]):hover{{border-color:#7fa28f}}}}
-@media (max-width:480px){{.in{{padding-top:28px}}#voices{{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}}.name{{font-size:11px;letter-spacing:-.03em}}.pot{{height:72px}}.pot i{{height:calc(72px*var(--r))}}.bar #go,.bar #all{{flex:1 1 40%}}}}
+@media (max-width:480px){{.in{{padding-top:28px}}#voices{{gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}}.name{{font-size:11px;letter-spacing:-.03em}}.pot{{height:72px}}.pot i{{height:calc(72px*var(--r))}}.bar #go,.bar #all{{flex:1 1 40%}}}}
 nav{{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:16px}}
 pre{{overflow-x:auto;padding:12px;border:1px solid var(--line);border-radius:6px;font-size:14px;line-height:1.6}}
 ul,.steps{{list-style:disc;margin:0 0 12px;padding-left:1.4em}}
@@ -131,10 +132,10 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <h2 id="sz">モデルのサイズ</h2>
 <div id="voices" role="group" aria-labelledby="sz">
 {rows}</div>
-<h2 id="up">軽量化元のモデルと比較</h2>
+<h2 id="up">教師モデルなどと比較</h2>
 <div id="refs" role="group" aria-labelledby="up">
+<button type="button" data-voice="chibi" data-name="chibi-tts" aria-pressed="false"><b>chibi-tts</b><span>教師モデル 3.1 MB</span></button>
 <button type="button" data-voice="mame" data-name="mame-tts" aria-pressed="false"><b>mame-tts</b><span>音響モデル 202 KB</span></button>
-<button type="button" data-voice="chibi" data-name="chibi-tts" aria-pressed="false"><b>chibi-tts</b><span>音響モデル 3.1 MB</span></button>
 </div>
 <canvas id="wave" height="72" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
 <div class="bar"><button id="go" type="button">再生</button><button id="all" type="button">すべて順に再生</button>
@@ -149,14 +150,14 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <h2>概要</h2>
 <p>漢字の読みにはOS標準の辞書機能を利用し、オフラインで動作します。標準版は音質を優先したモデル、<b>kome.min-tts</b> はサイズの限界を検証した最小版です。kome.min-tts は音質がやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。</p>
 <p>サンプリング周波数 24kHz ／ 女性音声1種（mio） ／ Apache License 2.0</p>
-<p class="dim">mame-tts と chibi-tts をベースにした非公式の派生プロジェクトです。各作者による公式・公認のものではありません。現在は試作版です。</p>
+<p class="dim">chibi-tts をベースにした非公式の派生プロジェクトです。音響モデルの構造には mame-tts のものを使用しています。各作者による公式・公認のものではありません。現在は試作版です。</p>
 <nav aria-label="目次"><a href="source/">ソースコード</a><a href="#size">サイズ</a><a href="#compare">比較</a><a href="#standalone">辞書内蔵版</a><a href="#how">アーキテクチャ</a><a href="#score">ベンチマーク</a><a href="#use">使い方</a><a href="#origin">学習データ</a><a href="#thanks">謝辞</a></nav>
 
 <h2 id="size">モデルのサイズ</h2>
 <div class="wide"><table class="cmp">
 <tr><td></td><th scope="col">音響モデル</th><th scope="col">データ合計</th><th scope="col">パラメータ数</th></tr>
 {sizes}</table></div>
-<p>音響モデルは3サイズとも、chibi-tts を直接の教師とする知識蒸留で学習しました。日本語の1音声に絞ることで、標準版でも58.9 KBに収めています。chibi-tts と同じ80文を合成して比べると、帯域ごとの音量の差は、標準版で平均約0.3 dB、30KB版で約0.2 dB、kome.min-tts で約0.4 dBです。声の高さや響きの再現度は、サイズが大きいほど高くなります。</p>
+<p>音響モデルは4サイズとも、chibi-tts を直接の教師とする知識蒸留で学習しました。日本語の1音声に絞ることで、標準版でも58.9 KBに収めています。chibi-tts と同じ80文を合成して比べると、帯域ごとの音量の差は、標準版で平均約0.3 dB、40KB版と30KB版で約0.2 dB、kome.min-tts で約0.4 dBです。声の高さや響きの再現度は、サイズが大きいほど高くなります。</p>
 <p>いずれも、エンコーダとデコーダを各1ブロックに減らして反復使用し、重みの大部分を3ビットに量子化しています。モデルと学習コードは、リポジトリの voice/micro にあります。</p>
 
 <h3>標準版の内訳</h3>
@@ -188,7 +189,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <dt>mame-tts（豆）</dt><dd>chibi-tts からの知識蒸留で、さらに軽量化したモデル。英語にも対応し、ブラウザとNode.jsで単体動作します。</dd>
 <dt>kome-tts（米）</dt><dd>日本語に限定し、漢字の読みをOS標準の辞書に任せることで、サイズを最小限に抑えました。その代わり、読みの取得機能を備えたOSでのみ動作します。</dd>
 </dl>
-<p>漢字の読みの推定には多くの語彙情報が必要で、モデルを小さくするほど精度が下がります。そこで、読みはOSに内蔵された辞書を利用し、アクセントのみを独自の軽量モデルで推定する構成にしました。ブラウザでの利用には mame-tts や chibi-tts が適しています。</p>
+<p>漢字の読みの推定には多くの語彙情報が必要で、モデルを小さくするほど精度が下がります。そこで、読みはOSに内蔵された辞書を利用し、アクセントのみを独自の軽量モデルで推定する構成にしました。ブラウザでの利用には chibi-tts や mame-tts が適しています。</p>
 
 <h2 id="how">アーキテクチャ</h2>
 <ol class="steps">
@@ -232,7 +233,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <tr><th scope="row">標準版</th><td>11 ms</td><td>19 ms</td><td>83 ms</td></tr>
 <tr><th scope="row">mame-tts（参考）</th><td>26 ms</td><td>41 ms<br><small>音の出始め 7 ms</small></td><td>179 ms<br><small>音の出始め 9 ms</small></td></tr>
 </table></div>
-<p class="dim">M3 Max搭載のMacで、CPUのみを使用し、41回測定した中央値の目安です。読みとアクセントの処理（短い文で約3 ms）を含みます。起動はモデルの読み込みと展開の時間です。kome-tts はネイティブ版、mame-tts はNode.js版のため、実行環境が異なります。mame-tts はストリーミングに対応しており、文の途中から再生を始められます。kome-tts は1文ずつ合成します。</p>
+<p class="dim">M3 Max搭載のMacで、CPUのみを使用し、41回測定した中央値の目安です。読みとアクセントの処理（短い文で約3 ms）を含みます。起動はモデルの読み込みと展開の時間です。40KB版は未測定です。kome-tts はネイティブ版、mame-tts はNode.js版のため、実行環境が異なります。mame-tts はストリーミングに対応しており、文の途中から再生を始められます。kome-tts は1文ずつ合成します。</p>
 <p>iPhone 15 Proでは、最初の1文が42 msでした（以前の標準版、音響モデル176.2 KBでの測定）。</p>
 
 <h2 id="standalone">辞書内蔵版</h2>

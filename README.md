@@ -4,15 +4,15 @@
 
 漢字の読みにはOS標準の辞書機能を利用し、アクセントは独自の軽量モデルで推定します。オフラインで動作します。
 
-**[ブラウザで試す](https://git.satoru.net/kome-tts/)** — 入力したテキストをその場で合成し、5つのサイズを聞き比べられます。
+**[ブラウザで試す](https://git.satoru.net/kome-tts/)** — 入力したテキストをその場で合成し、4つのサイズと、教師モデルの chibi-tts などを聞き比べられます。
 
-[mame-tts](https://github.com/shunmoridev/mame-tts) と [chibi-tts](https://github.com/simulacra-inc/chibi-tts) をベースにした非公式の派生プロジェクトです。各作者による公式・公認のものではありません。
+[chibi-tts](https://github.com/simulacra-inc/chibi-tts) をベースにした非公式の派生プロジェクトです。音響モデルの構造には [mame-tts](https://github.com/shunmoridev/mame-tts) のものを使用しています。各作者による公式・公認のものではありません。
 
-名称は「米（こめ）」に由来します。Irodori-TTS、chibi-tts、mame-tts と続く軽量化の系譜に連なる、米粒サイズのTTSを目指しています。
+名称は「米（こめ）」に由来します。Irodori-TTS、chibi-tts と続く軽量化の系譜に連なる、米粒サイズのTTSを目指しています。
 
 ## 特徴
 
-- 音響モデルは15.8KBから58.9KBまでの3サイズ
+- 音響モデルは15.8KBから58.9KBまでの4サイズ
 - 読みとアクセントを含むデータ合計は、kome.min-tts で約141KB、標準版で約184KB
 - 漢字の読みはOS標準の機能を利用（macOS、iOS、Windows）
 - 「橋の端で、箸を」のようなアクセントの違いを再現
@@ -25,11 +25,12 @@
 |---|---:|---:|---:|
 | **kome.min-tts** | **15.8 KB** | **140.5 KB** | 約3万 |
 | 30KB版 | 30.4 KB | 155.1 KB | 約6.5万 |
+| 40KB版 | 39.3 KB | 164.1 KB | 約8.7万 |
 | **標準版** | **58.9 KB** | **183.7 KB** | 約13.6万 |
 
 データ合計には、アクセント推定モデル（113.9 KB、約21万パラメータ）と補正辞書（10.8 KB、Windows用は9.9 KB）を含みます。いずれも可逆圧縮（xz）後のサイズで、プログラム本体は含みません。
 
-音響モデルは3サイズとも、chibi-tts を直接の教師とする知識蒸留で学習しました。日本語の1音声に絞ることで、標準版でも58.9 KBに収めています。chibi-tts と同じ80文を合成して比べると、帯域ごとの音量の差は、標準版で平均約0.3 dB、30KB版で約0.2 dB、kome.min-tts で約0.4 dBです。声の高さや響きの再現度は、サイズが大きいほど高くなります。
+音響モデルは4サイズとも、chibi-tts を直接の教師とする知識蒸留で学習しました。日本語の1音声に絞ることで、標準版でも58.9 KBに収めています。chibi-tts と同じ80文を合成して比べると、帯域ごとの音量の差は、標準版で平均約0.3 dB、40KB版と30KB版で約0.2 dB、kome.min-tts で約0.4 dBです。声の高さや響きの再現度は、サイズが大きいほど高くなります。
 
 **kome.min-tts** は、サイズの限界を検証した最小版です。標準版に比べて音質はやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。
 
@@ -52,7 +53,7 @@ Irodori-TTS から続く軽量化の系譜の中での比較です。
 - 精度はJSUT 1,000文を同じ評価プログラムで測定し、kome-tts はiPhoneの辞書を使用しました。Irodori-TTS は公開されている指標が異なるため掲載していません。
 - kome-tts のサイズには、OSに内蔵された辞書を含みません。
 
-kome-tts は読みの取得機能を備えたOSでのみ動作します。**ブラウザでの利用には mame-tts や chibi-tts が適しています。**
+kome-tts は読みの取得機能を備えたOSでのみ動作します。**ブラウザでの利用には chibi-tts や mame-tts が適しています。**
 
 ## 系譜
 
@@ -114,7 +115,7 @@ echo '橋の端で、箸を拾った。' | ./say App/Data out
 afplay out/01.wav
 ```
 
-サイズを変えるには、音響モデルのファイルを差し替えます（`voice/micro/` に `voice-16kb.lzma`、`voice-30kb.lzma` があります）。
+サイズを変えるには、音響モデルのファイルを差し替えます（`voice/micro/` に `voice-16kb.lzma`、`voice-30kb.lzma`、`voice-40kb.lzma` があります）。
 
 ```sh
 cp -r App/Data data-16kb && cp ../voice/micro/voice-16kb.lzma data-16kb/voice.lzma
@@ -179,7 +180,7 @@ RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target wasm32-unk
 | 標準版 | 11 ms | 19 ms | 83 ms |
 | mame-tts（参考） | 26 ms | 41 ms（音の出始め 7 ms） | 179 ms（音の出始め 9 ms） |
 
-- M3 Max搭載のMacで、CPUのみを使用し、41回測定した中央値の目安です。読みとアクセントの処理（短い文で約3 ms）を含みます。起動はモデルの読み込みと展開の時間です。
+- M3 Max搭載のMacで、CPUのみを使用し、41回測定した中央値の目安です。読みとアクセントの処理（短い文で約3 ms）を含みます。起動はモデルの読み込みと展開の時間です。40KB版は未測定です。
 - kome-tts はネイティブ版、mame-tts はNode.js版のため、実行環境が異なります。
 - mame-tts はストリーミングに対応しており、文の途中から再生を始められます。kome-tts は1文ずつ合成します。
 - iPhone 15 Proでは、最初の1文が42 msでした（以前の標準版、音響モデル176.2 KBでの測定）。
@@ -210,7 +211,7 @@ Mac（M3 Max）、iPhone 15 Proともに、実時間の約105倍です（以前�
 - `web/` — ブラウザ版
 - `chain/` — 読みのルールと補正辞書
 - `accent/` — アクセント推定モデルの学習と評価
-- `voice/` — `kome-voice.bin` は標準版の音響モデル、`chibi-tts-looped-cnn.bin` は mame-tts の音響モデル（変更なし。比較と、初期の学習コードで使用）。`voice/micro/` は、kome.min-tts、30KB版のモデルと、各サイズの学習コード
+- `voice/` — `kome-voice.bin` は標準版の音響モデル、`chibi-tts-looped-cnn.bin` は mame-tts の音響モデル（変更なし。比較と、初期の学習コードで使用）。`voice/micro/` は、kome.min-tts、30KB版、40KB版のモデルと、各サイズの学習コード
 
 学習コードは試作段階のもので、`~/kome-tts` への配置を前提としています。
 
