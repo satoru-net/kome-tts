@@ -6,10 +6,9 @@ const FILES = [["kome.wasm", 1.0], ["chibi-yomi-int4.gguf", 6.8]];
 const PLAIN = { speed: 100, pitch: 100, accent: 100, timbre: 100, volume: 100, gap: .2, flat: false };
 const PRESETS = Object.entries({
   "標準": {}, "ゆっくり": { speed: 75, gap: .5 }, "早口": { speed: 160, gap: .1 },
-  "幼い声": { pitch: 112, timbre: 120 }, "落ち着いた声": { speed: 90, pitch: 80, accent: 80, timbre: 90 },
+  "落ち着いた声": { speed: 90, pitch: 80, accent: 80, timbre: 90 },
   "元気な子ども": { speed: 115, pitch: 122, accent: 135, timbre: 122 }, "感情たっぷり": { speed: 95, accent: 170, gap: .3 },
-  "ニュース": { speed: 110, accent: 85, gap: .4 }, "駅の案内": { speed: 88, pitch: 106, accent: 80, gap: .8 },
-  "実況": { speed: 150, volume: 130, pitch: 115, accent: 150, gap: .1 }, "眠そう": { speed: 62, volume: 80, pitch: 88, accent: 45, gap: 1 },
+  "眠そう": { speed: 62, volume: 80, pitch: 88, accent: 45, gap: 1 },
   "小人": { speed: 125, pitch: 150, accent: 120, timbre: 135 }, "大男": { speed: 80, volume: 120, pitch: 58, timbre: 75, gap: .5 },
   "ロボット": { speed: 95, pitch: 90, timbre: 92, gap: .3, flat: true }, "宇宙人": { speed: 110, pitch: 165, timbre: 82, flat: true },
 }).map(([name, s]) => ({ name, set: { ...PLAIN, ...s } }));
