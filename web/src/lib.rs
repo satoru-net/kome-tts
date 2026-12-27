@@ -1,8 +1,8 @@
 //! The small voice in the browser. Without a reading model it reads kana, with the words cut by the page (Intl.Segmenter);
 //! with chibi-yomi loaded it reads kanji too. Texts go in and out as UTF-8 in buffers from `alloc`.
 use chibi_core::{gguf, memory::leak_aligned};
-use chibi_mini::{faster, good, louder, sentences, text, unpack, utter, voice::Say, Mini};
-use chibi_yomi::{model::Model as Reader, words::Words};
+use chibi_mini::{faster, good, louder, sentences, sources, text, timed, unpack, utter, voice::Say, Mini};
+use chibi_yomi::{model::Model as Reader, words::{split_moras, Words}};
 use std::cell::RefCell;
 use unicode_normalization::UnicodeNormalization;
 
@@ -10,7 +10,8 @@ static VOICE: &[u8] = include_bytes!("../../ios/App/Data/voice.lzma");
 static ACCENT: &[u8] = include_bytes!("../../ios/App/Data/accent.lzma");
 static WORDS: &[u8] = include_bytes!("../words.lzma");
 
-struct App { mini: Mini, words: Words, reader: Option<Reader<'static>>, out: Vec<u8>, pcm: Vec<f32> }
+struct App { mini: Mini, words: Words, reader: Option<Reader<'static>>, out: Vec<u8>, pcm: Vec<f32>, /// the text as it was read, then a line for each mora: its character and where it begins (0 to 1)
+    marks: String }
 thread_local!(static APP: RefCell<Option<App>> = const { RefCell::new(None) });
 
 #[link(wasm_import_module = "page")]
@@ -40,7 +41,7 @@ pub extern "C" fn open() -> bool {
     let Ok(tsv) = unpack(WORDS) else { return false };
     let tsv: String = String::from_utf8_lossy(&tsv).nfkc().collect();
     let (Ok(mini), Ok(words)) = (Mini::from_bytes(VOICE, ACCENT), Words::parse(&tsv)) else { return false };
-    APP.with(|a| *a.borrow_mut() = Some(App { mini, words, reader: None, out: vec![], pcm: vec![] }));
+    APP.with(|a| *a.borrow_mut() = Some(App { mini, words, reader: None, out: vec![], pcm: vec![], marks: String::new() }));
     true
 }
 
@@ -93,6 +94,7 @@ pub extern "C" fn say_as(p: *mut u8, n: usize, speed: f32, pitch: f32, accent: f
         let mut a = a.borrow_mut();
         let Some(a) = a.as_mut() else { return 0 };
         let how = Say { speed: speed / 2f32.powf(timbre / 12.0), shift: pitch - timbre, range: accent, ..Say::default() };
+        a.marks.clear();
         let got = match &a.reader {
             Some(r) => {
                 let (t, spans) = a.words.find(&a.mini.prepare(&s), &Words::default());
@@ -100,7 +102,17 @@ pub extern "C" fn say_as(p: *mut u8, n: usize, speed: f32, pitch: f32, accent: f
                     let kana = r.aligned(&st.logits);
                     let o = r.output(st);
                     let y = good(&t, o.tokens, &kana, &spans);
-                    Ok((utter(a.mini.voice(), &t, &y, &o.long, &how)?, y))
+                    let (pcm, starts) = timed(a.mini.voice(), &t, &y, &o.long, &how)?;
+                    let (of, moras) = (sources(&kana, &spans), split_moras(&y.replace(['\'', '/', '_', '？'], "")));
+                    if moras.len() == starts.len() {
+                        a.marks = t.replace('\n', " ");
+                        let mut k = 0;
+                        for (m, s) in moras.iter().zip(starts) {
+                            if let Some(i) = of.get(k) { a.marks += &format!("\n{i} {s:.4}") }
+                            k += m.chars().count();
+                        }
+                    }
+                    Ok((pcm, y))
                 })
             }
             None => {
@@ -119,6 +131,10 @@ pub extern "C" fn say_as(p: *mut u8, n: usize, speed: f32, pitch: f32, accent: f
 }
 /// Kana words whose は is not read as it is written.
 const FIXED: [(&str, &str); 6] = [("|こんにちは|", "コンニチワ"), ("|こんばんは|", "コンバンワ"), ("|では|", "デワ"), ("|には|", "ニワ"), ("|とは|", "トワ"), ("|それでは|", "ソレデワ")];
+
+/// Where the moras of the last `say` are, as the answer.
+#[no_mangle]
+pub extern "C" fn marks() { APP.with(|a| if let Some(a) = a.borrow_mut().as_mut() { a.out = std::mem::take(&mut a.marks).into_bytes() }) }
 
 #[no_mangle]
 pub extern "C" fn sound() -> *const f32 { APP.with(|a| a.borrow().as_ref().map_or(std::ptr::null(), |a| a.pcm.as_ptr())) }

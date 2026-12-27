@@ -238,7 +238,10 @@ impl Voice {
     }
 
     /// Symbols and pitches (layout ja-l1-1, after devoicing) -> 24 kHz sound. Without a seed there is no breath: for checks.
-    pub fn sound(&self, ids: &[usize], pitch: &[usize], o: &Say, breath: bool) -> Result<Vec<f32>, String> {
+    pub fn sound(&self, ids: &[usize], pitch: &[usize], o: &Say, breath: bool) -> Result<Vec<f32>, String> { self.timed(ids, pitch, o, breath).map(|r| r.0) }
+
+    /// The sound, and how many frames each symbol has in it.
+    pub fn timed(&self, ids: &[usize], pitch: &[usize], o: &Say, breath: bool) -> Result<(Vec<f32>, Vec<usize>), String> {
         let (d, w) = (self.d, |k: &str| &self.w[k]);
         if ids.is_empty() || ids.len() != pitch.len() || ids.iter().any(|i| *i >= w("tok").len() / d) || pitch.iter().any(|p| *p > 3) || o.voice > 3 { return Err("symbols out of range".into()) }
         if !(0.25..=4.0).contains(&o.speed) { return Err("speed is from 0.25 to 4".into()) }
@@ -247,7 +250,7 @@ impl Voice {
         for (i, p) in ids.iter().zip(pitch) { h.extend(row("tok", *i).iter().zip(row("pit", *p)).zip(row("v1", o.voice)).map(|((a, b), c)| a + b + c)) }
         let e = self.flow("enc", self.enc, rms(&h, d));
         let u = product(&e, d, w("dur"), 2);
-        let (mut x, mut ends) = (vec![], (0usize, 0usize));
+        let (mut x, mut ends, mut frames) = (vec![], (0usize, 0usize), vec![]);
         for (i, id) in ids.iter().enumerate() {
             let on = matches!(id, 1 | 2 | 4) || *id >= 8 || u[i * 2 + 1] + w("durb")[1] > 0.0;
             let t = if on { (((u[i * 2] + w("durb")[0]).clamp(0.0, 6.0).exp_m1() / o.speed).round() as usize).max(1) } else { 0 };
@@ -258,6 +261,7 @@ impl Voice {
             }
             if i == 0 { ends.0 = t }
             ends.1 = t;
+            frames.push(t);
         }
         let h = self.flow("dec", self.dec, rms(&x, d));
         let mut v = product(&h, d, w("out"), OUT);
@@ -270,6 +274,6 @@ impl Voice {
         let n = y.len() as f64;
         let fade = |z: f64| 0.5 - 0.5 * (PI * z.clamp(0.0, 1.0)).cos();
         let (a, b) = ((ends.0 * HOP) as f64 / 4.0, (ends.1 * HOP) as f64 / 4.0);
-        Ok(y.iter().enumerate().map(|(i, v)| (v * fade((i as f64 - a) / a) * fade((n - b - i as f64) / b)) as f32).collect())
+        Ok((y.iter().enumerate().map(|(i, v)| (v * fade((i as f64 - a) / a) * fade((n - b - i as f64) / b)) as f32).collect(), frames))
     }
 }

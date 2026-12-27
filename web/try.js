@@ -47,6 +47,14 @@ function wav(list) {
   for (const p of list) for (const x of p) { b.setInt16(at, Math.max(-1, Math.min(1, x)) * 32767, true); at += 2; }
   return new Blob([b.buffer], { type: "audio/wav" });
 }
+/** The same as MP3, 96 kbit/s; the encoder (LAME in JavaScript) is fetched when it is first needed. */
+async function mp3(pcm) {
+  const { Mp3Encoder } = await import("./lamejs.js"), e = new Mp3Encoder(1, 24000, 96), x = new Int16Array(pcm.length), out = [];
+  for (let i = 0; i < x.length; i++) x[i] = Math.max(-1, Math.min(1, pcm[i])) * 32767;
+  for (let i = 0; i < x.length; i += 1152) out.push(new Uint8Array(e.encodeBuffer(x.subarray(i, i + 1152))));
+  out.push(new Uint8Array(e.flush()));
+  return new Blob(out, { type: "audio/mpeg" });
+}
 const SILENT = URL.createObjectURL(wav([new Float32Array(240)]));
 const FIRST = $("state").textContent;
 const text = () => $("text").value.trim(), example = () => chips.find(c => c.dataset.text === text())?.dataset.example;
@@ -79,7 +87,53 @@ const joined = list => {
   for (const p of list) { pcm.set(p, at); at += p.length; }
   return pcm;
 };
-/** The present text in voice v: { url, pcm, took }. */
+/** Which character of `a` each one of `b` is; a stretch written differently (an English word read as kana) is the first of the stretch it stands for. */
+function pairs(a, b) {
+  const w = b.length + 1, best = new Uint16Array((a.length + 1) * w);
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) best[i * w + j] = a[i] === b[j] ? best[(i + 1) * w + j + 1] + 1 : Math.max(best[(i + 1) * w + j], best[i * w + j + 1]);
+  const out = [];
+  for (let i = 0, j = 0; j < b.length;) {
+    if (i < a.length && a[i] === b[j]) { out.push(i++); j++; }
+    else if (i < a.length && best[(i + 1) * w + j] > best[i * w + j + 1]) i++;
+    else { out.push(Math.min(i, a.length - 1)); j++; }
+  }
+  return out;
+}
+const cutter = globalThis.Intl?.Segmenter ? new Intl.Segmenter("ja", { granularity: "word" }) : null;
+const ENDING = /^(\p{Script=Hiragana}{1,2}|しょう|ました|ません|ましょう)$/u, APART = /^(は|が|を|に|で|と|も|の|へ|や|か|ね|よ|から|まで|より|だけ|など|です|でも|には|では|とは|この|その|あの|どの|ある|よう|こと|もの|ため|とき)$/;
+const LETTER = /[\p{L}\p{N}]/u;
+/** The words of the text t in the order they are spoken: [{ from (samples), start, end }], from what was said of each sentence. */
+function spoken(t, said) {
+  // the text as the reader sees it, each character with its place in t
+  const chars = [], place = [];
+  let at = 0;
+  for (const c of t) { for (const x of c.normalize("NFKC")) if (/\S/.test(x)) { chars.push(x); place.push(at); } at += c.length; }
+  const words = cutter ? [...cutter.segment(t)].map(s => ({ start: s.index, end: s.index + s.segment.length, letters: LETTER.test(s.segment) }))
+    : [...t.matchAll(/[\p{Script=Han}々]+\p{Script=Hiragana}*|[^\p{Script=Han}々\s]+/gu)].map(m => ({ start: m.index, end: m.index + m[0].length, letters: LETTER.test(m[0]) }));
+  // the browser cuts endings to pieces (停|まり|ま|せん): they go back to their word; お and ご go to the next one
+  const cut = w => t.slice(w.start, w.end);
+  for (let i = 1; i < words.length; i++) {
+    const a = words[i - 1], b = words[i];
+    if (!a.letters || !b.letters) continue;
+    if (cut(a) === "ちゃん" && cut(b).length > 1 && cut(b)[0] === "と") { a.end++; b.start++; continue; }
+    if (/^[おご御]$/.test(cut(a)) || ENDING.test(cut(b)) && !APART.test(cut(b)) && !APART.test(cut(a))) { a.end = b.end; words.splice(i--, 1); }
+  }
+  // all sentences at once, so that a word that comes twice is not taken for the other one
+  const read = [], first = [];
+  for (const s of said) { first.push(read.length); read.push(...s.text); }
+  const solid = read.map((c, i) => [c, i]).filter(([c]) => /\S/.test(c)), to = pairs(chars, solid.map(s => s[0])), where = [];
+  solid.forEach(([, i], k) => { where[i] = place[to[k]]; });
+  const out = [];
+  said.forEach((s, n) => { for (const m of s.moras) {
+    const p = where[first[n] + m.at], i = words.findIndex(w => p >= w.start && p < w.end), last = out[out.length - 1];
+    if (i < 0 || !words[i].letters || last && i <= last.i) continue;
+    out.push({ i, from: s.begin + m.from * s.length, start: words[i].start, end: words[i].end });
+  } });
+  // a word that has no sound of its own (the second half of 今日) goes with the one before it
+  out.forEach((o, k) => { for (let i = o.i + 1; i < (out[k + 1]?.i ?? words.length) && words[i].letters; i++) o.end = words[i].end; });
+  return out;
+}
+/** The present text in voice v: { url, pcm, took, words }. */
 async function sound(v) {
   const t = text(), now = { ...set }, h = how(now), k = [v, ...Object.values(now), t].join("|");
   // a slider makes many sounds: only the last ones are kept
@@ -94,22 +148,33 @@ async function sound(v) {
     await new Promise(r => setTimeout(r));
     // no waiting from here on: the engine holds one voice at a time
     if (!other) e.openVoice(file);
-    const list = [], start = performance.now();
-    for (const s of e.sentences(t)) { 
-      let pcm = other ? other(s, h) : e.say(s, h).pcm;
+    const list = [], said = [], start = performance.now();
+    let begin = 0;
+    for (const s of e.sentences(t)) {
+      const got = other ? { pcm: other(s, h) } : e.say(s, h);
+      let { pcm } = got;
       if (other && (h.timbre || h.volume !== 1)) pcm = e.form(pcm, h.timbre, h.volume);
-      if (pcm.length) list.push(pcm, new Float32Array(Math.round(now.gap * 24000)));
+      if (!pcm.length) continue;
+      const rest = new Float32Array(Math.round(now.gap * 24000));
+      list.push(pcm, rest);
+      said.push({ s, begin, length: pcm.length, ...got });
+      begin += pcm.length + rest.length;
     }
     const took = (performance.now() - start) / 1000;
     list.pop();
     if (!list.length) throw new Error("unreadable");
+    // the other engines do not say when they speak what: kome.tts, which learnt from the same voice, tells it
+    if (other) { e.openVoice(); for (const x of said) { const { text, moras } = e.say(x.s, h); Object.assign(x, { text, moras }); } }
     const pcm = joined(list);
-    return { url: URL.createObjectURL(wav([pcm])), pcm, took };
+    let words = [];
+    try { words = spoken(t, said); } catch (x) { console.error(x); }
+    return { url: URL.createObjectURL(wav([pcm])), pcm, took, words };
   })().catch(e => { made.delete(k); throw e; }));
   return made.get(k);
 }
 
 function draw() {
+  mark();
   const r = devicePixelRatio || 1, w = wave.clientWidth, h = wave.clientHeight, c = wave.getContext("2d"), at = place();
   if (wave.width !== Math.round(w * r)) { wave.width = Math.round(w * r); wave.height = Math.round(h * r); }
   c.setTransform(r, 0, 0, r, 0, 0);
@@ -130,6 +195,26 @@ function draw() {
   wave.setAttribute("aria-valuenow", Math.round(at * 100));
 }
 const place = () => shown && audio.src === shown.url && audio.duration > 0 ? Math.min(1, audio.currentTime / audio.duration) : 0;
+/** The word being spoken gets a background: in a copy of the text that lies behind the field. */
+let marked = null;
+function mark() {
+  const on = shown && !audio.paused && audio.src === shown.url, t = audio.currentTime * 24000, w = on ? shown.words.filter(w => w.from <= t).pop() ?? null : null;
+  if (w === marked) return;
+  marked = w;
+  const box = $("text"), back = $("back");
+  if (!w) { back.replaceChildren(); return; }
+  const lead = box.value.length - box.value.trimStart().length, m = document.createElement("mark");
+  m.textContent = box.value.slice(lead + w.start, lead + w.end);
+  back.style.width = box.clientWidth + "px";   // without the scroll bar
+  back.replaceChildren(box.value.slice(0, lead + w.start), m, box.value.slice(lead + w.end) + "\n");
+  // a long text follows the voice
+  if (box.scrollHeight > box.clientHeight + 2) {
+    const top = m.offsetTop, low = top + m.offsetHeight;
+    if (top < box.scrollTop || low > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 3;
+  }
+  back.scrollTop = box.scrollTop;
+}
+$("text").onscroll = () => { $("back").scrollTop = $("text").scrollTop; };
 let frame = 0;
 const run = () => { draw(); frame = audio.paused ? 0 : requestAnimationFrame(run); };
 function face() { $("go").textContent = playing() ? "停止" : "再生"; }
@@ -218,15 +303,21 @@ $("keep").onsubmit = e => {
 };
 $("remove").onclick = () => { const p = list()[$("preset").value]; own = own.filter(x => x !== p); keep(); options(); show(); say(`「${p.name}」を削除しました。`); };
 options(); show();
+try { if (localStorage.getItem("kome-tts-kind") === "mp3") $("kind").value = "mp3"; } catch { /* WAV */ }
+const kind = () => { $("save").textContent = $("kind").value.toUpperCase() + "で保存"; };
+$("kind").onchange = () => { kind(); try { localStorage.setItem("kome-tts-kind", $("kind").value); } catch { /* for this visit only */ } };
+kind();
 $("save").onclick = async () => {
   if (!text()) { say("テキストを入力してください。"); return; }
-  const v = voice;
+  const v = voice, kind = $("kind").value;
   try {
     const { pcm } = await sound(v), a = document.createElement("a");
-    a.href = URL.createObjectURL(wav([pcm]));
-    a.download = `kome-tts-${v}.wav`;
+    const file = kind === "mp3" ? await mp3(pcm) : wav([pcm]);
+    a.href = URL.createObjectURL(file);
+    a.download = `kome-tts-${v}.${kind}`;
     a.click();
-    say(`WAVで保存しました：${button(v).dataset.name}`);
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    say(`${kind.toUpperCase()}で保存しました：${button(v).dataset.name}（${Math.max(1, Math.round(file.size / 1000))} KB）`);
   } catch (e) { console.error(e); say("保存できませんでした。もう一度お試しください。"); }
 };
 audio.onended = () => {

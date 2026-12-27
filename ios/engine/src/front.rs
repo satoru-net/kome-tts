@@ -9,8 +9,8 @@ const FRICATIVES: [&str; 6] = ["s", "sh", "h", "f", "hy", "fy"];
 
 fn mark(s: &str) -> bool { matches!(s, "_" | "?" | "!") }
 fn last(s: &str) -> bool { mark(s) || s == EOS }
-fn special(s: &str) -> bool { matches!(s, "<pad>" | "<bos>" | "<eos>" | "<sp>" | "<unk>") || mark(s) }
-fn mora_end(s: &str) -> bool { matches!(s, "a" | "i" | "u" | "e" | "o" | "A" | "I" | "U" | "E" | "O" | "N" | "cl") }
+pub fn special(s: &str) -> bool { matches!(s, "<pad>" | "<bos>" | "<eos>" | "<sp>" | "<unk>") || mark(s) }
+pub fn mora_end(s: &str) -> bool { matches!(s, "a" | "i" | "u" | "e" | "o" | "A" | "I" | "U" | "E" | "O" | "N" | "cl") }
 
 /// 声のモデルに渡す番号。読むものがなければ None
 pub fn ids(symbols: &[String], pitch: &[u8], known: &[String], levels: usize) -> Option<(Vec<usize>, Vec<usize>)> {

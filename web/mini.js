@@ -37,7 +37,11 @@ export async function open(source) {
     say(sentence, how = 1) {
       const { speed = 1, pitch = 0, accent = 1, timbre = 0, volume = 1 } = typeof how === "number" ? { speed: how } : how;
       const b = enc.encode(sentence), n = x.say_as(put(b), b.length, speed, pitch, accent, timbre, volume);
-      return { pcm: new Float32Array(x.memory.buffer, x.sound(), n).slice(), reading: answer() };
+      const pcm = new Float32Array(x.memory.buffer, x.sound(), n).slice(), reading = answer();
+      x.marks();
+      const [text, ...marks] = answer().split("\n");
+      // moras: the character of `text` each one is of (counted in code points), and where in the sound it begins, 0 to 1
+      return { pcm, reading, text, moras: marks.map(m => { const [at, from] = m.split(" "); return { at: +at, from: +from }; }) };
     },
   };
 }

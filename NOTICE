@@ -37,4 +37,7 @@ naist-jdic, UniDic and Open JTalk under BSD-3-Clause).
 The page for browsers also lets people hear mame-tts and chibi-tts beside kome-tts. For that it serves, unchanged and with
 their licenses, mame-tts's src and models, the npm package chibi-runtime 0.6.0 (parts tts and yomi; its .mjs files are renamed to .js for the server) and chibi-tts-int4.gguf.
 
+That page saves MP3 files with lamejs 1.2.7 (npm @breezystack/lamejs), LAME (https://lame.sourceforge.io/) in JavaScript, LGPL-3.0,
+unchanged and as a file of its own: web/lamejs/, with its licenses.
+
 The sentences used to make and test the corrections (Japanese Wikipedia, JSUT, the ITA corpus, JKYB) are not included.

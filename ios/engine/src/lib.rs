@@ -121,25 +121,38 @@ impl Mini {
 }
 
 /// A reading with its marks -> 24 kHz sound, with the voice alone.
-pub fn utter(voice: &Voice, text: &str, y: &str, long: &[bool], how: &Say) -> Result<Vec<f32>, String> {
+pub fn utter(voice: &Voice, text: &str, y: &str, long: &[bool], how: &Say) -> Result<Vec<f32>, String> { timed(voice, text, y, long, how).map(|r| r.0) }
+
+/// The same, and where each mora of the reading begins, from 0 to 1.
+pub fn timed(voice: &Voice, text: &str, y: &str, long: &[bool], how: &Say) -> Result<(Vec<f32>, Vec<f32>), String> {
     let l = layer1(text, y, long).map_err(|e| format!("{e:?}"))?;
     let known: Vec<String> = voice::SYMBOLS.split(' ').map(String::from).collect();
     let (ids, stress) = front::ids(&l.symbols, &l.pitch, &known, 4).ok_or("nothing to say")?;
     if ids.len() > 1000 { return Err("too long".into()) }
-    let mut pcm = voice.sound(&ids, &stress, how, true)?;
+    let (mut pcm, frames) = voice.timed(&ids, &stress, how, true)?;
     level(&mut pcm);
-    Ok(pcm)
+    let all = frames.iter().sum::<usize>().max(1) as f32;
+    let (mut starts, mut at, mut begun) = (vec![], 0, None);
+    for (s, n) in l.symbols.iter().zip(frames) {
+        if !front::special(s) { begun.get_or_insert(at); }
+        if front::mora_end(s) { starts.push(begun.take().unwrap_or(at) as f32 / all) }
+        at += n;
+    }
+    Ok((pcm, starts))
+}
+
+/// The character of the text that each kana of the reading is of.
+pub fn sources(kana: &[(String, usize)], spans: &[Span]) -> Vec<usize> {
+    let mut all: Vec<(&str, usize)> = kana.iter().filter(|k| !spans.iter().any(|s| (s.start..s.end).contains(&k.1))).map(|k| (k.0.as_str(), k.1)).collect();
+    all.extend(spans.iter().map(|s| (s.kana.as_str(), s.start)));
+    all.sort_by_key(|k| k.1);
+    all.into_iter().flat_map(|(k, i)| k.chars().map(move |_| i)).collect()
 }
 
 /// chibi-yomi sometimes reads the adjective いい flat; its pitch falls after the first い (今日はいい天気 = イ'イ/テ'ンキ).
 pub fn good(t: &str, tokens: String, kana: &[(String, usize)], spans: &[Span]) -> String {
     let c: Vec<char> = t.chars().collect();
-    // the character each kana of the reading is of
-    let mut of: Vec<usize> = vec![];
-    let mut all: Vec<(&str, usize)> = kana.iter().filter(|k| !spans.iter().any(|s| (s.start..s.end).contains(&k.1))).map(|k| (k.0.as_str(), k.1)).collect();
-    all.extend(spans.iter().map(|s| (s.kana.as_str(), s.start)));
-    all.sort_by_key(|k| k.1);
-    for (k, i) in all { of.extend(k.chars().map(|_| i)) }
+    let of = sources(kana, spans);
     let (mut out, mut at) = (String::new(), 0);
     for p in tokens.split_inclusive(['/', '_']) {
         let n = p.chars().filter(|c| !"'/_".contains(*c)).count();

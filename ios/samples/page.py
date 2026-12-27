@@ -23,6 +23,7 @@ ver = hashlib.sha256((js + mini + svg()).encode() + wasm + voices).hexdigest()[:
 assert js.count("./mini.js") == 1 and js.count("fetch(f)") == 1
 open(OUT + "/try.js", "w").write(js.replace("./mini.js", f"./mini.js?v={ver}").replace("fetch(f)", f'fetch(f + "?v={ver}")'))
 open(OUT + "/mini.js", "w").write(mini)
+open(OUT + "/lamejs.js", "w").write(open(W + "lamejs/lamejs.js").read())
 open(OUT + "/lineage.svg", "w").write(svg())
 open(OUT + "/kome.wasm", "wb").write(wasm)
 open(OUT + "/index.html", "w").write(f"""<!DOCTYPE html>
@@ -75,7 +76,11 @@ header{{background:#1d4a35;color:#fff}}
 .lead{{max-width:36em;color:#dbe8e0}}
 .tool{{margin-top:28px}}
 .tool label,.tool h2{{display:block;margin:0 0 6px;font-size:15px;font-weight:400;color:#c3d7cb}}
-textarea{{display:block;width:100%;padding:14px 16px;font:inherit;font-size:clamp(19px,3.4vw,25px);line-height:1.5;color:#16241c;background:#fff;border:0;border-radius:8px;resize:vertical;field-sizing:content;min-height:3.9em}}
+.type{{position:relative;background:#fff;border-radius:8px}}
+#back{{position:absolute;inset:0 auto 0 0;width:100%;overflow:hidden;color:transparent;border-radius:8px;white-space:pre-wrap;overflow-wrap:break-word;pointer-events:none;user-select:none;-webkit-user-select:none}}
+#back mark{{color:transparent;background:#ffd970;border-radius:4px;box-shadow:0 0 0 2px #ffd970}}
+#back,textarea{{margin:0;padding:14px 16px;font:inherit;font-size:clamp(19px,3.4vw,25px);line-height:1.5;letter-spacing:normal}}
+textarea{{position:relative;display:block;width:100%;color:#16241c;background:transparent;border:0;border-radius:8px;resize:vertical;field-sizing:content;min-height:3.9em}}
 button,select{{font:inherit;cursor:pointer}}
 .chips{{display:flex;gap:8px;margin:12px -20px 24px;padding:0 20px;overflow-x:auto;scrollbar-width:none}}
 .chips button{{flex:none;padding:6px 14px;font-size:15px;color:#fff;background:transparent;border:1px solid #7fa28f;border-radius:6px}}
@@ -126,7 +131,12 @@ button,select{{font:inherit;cursor:pointer}}
 #tune button{{min-height:40px;padding:0 14px;font-size:15px;color:#fff;background:transparent;border:1px solid #7fa28f;border-radius:8px}}
 #tune button:disabled{{opacity:.45;cursor:default}}
 #keep-name{{flex:1 1 9em;min-width:0;min-height:40px;padding:0 12px;font:inherit;font-size:16px;color:#16241c;background:#fff;border:0;border-radius:8px}}
-@media (max-width:480px){{.dial{{grid-template-columns:4.9em minmax(0,1fr) 3.2em;gap:6px}}.dial label{{font-size:14px!important}}.dial span{{display:none}}.bar .speed{{flex:1 1 100%}}.bar .speed select{{flex:1}}.bar #adjust,.bar #save{{flex:1 1 40%}}}}
+@media (max-width:480px){{.dial{{grid-template-columns:4.9em minmax(0,1fr) 3.2em;gap:6px}}.dial label{{font-size:14px!important}}.dial span{{display:none}}.bar .speed{{flex:1 1 100%}}.bar .speed select{{flex:1}}.bar #adjust,.bar .split{{flex:1 1 40%}}.bar #save{{padding:0 6px}}}}
+.split{{display:flex}}
+.split #save{{flex:1;border-radius:8px 0 0 8px}}
+.bar .split select{{flex:none;width:44px;padding:0 0 0 44px;border-left:0;border-radius:0 8px 8px 0;-webkit-appearance:none;appearance:none;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23fff' d='M0 0h12L6 8z'/%3E%3C/svg%3E") center/12px 8px no-repeat}}
+.split option{{color:#16241c;background:#fff}}
+.bar .split:hover>*{{border-color:#fff}}
 .tool .speed{{margin:0;display:flex;align-items:center;gap:8px}}
 #state{{min-height:1.8em;margin:12px 0 0;font-size:15px;color:#dbe8e0}}
 header :focus-visible{{outline:3px solid #f2c14e;outline-offset:2px}}
@@ -147,7 +157,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <p class="lead">kome-tts（米）は、米粒サイズを目指した日本語専用の軽量音声合成（TTS）エンジンです。入力したテキストを、このブラウザの中でその場で音声にします。</p>
 <div class="tool">
 <label for="text">読み上げるテキスト</label>
-<textarea id="text" maxlength="300" rows="2" spellcheck="false">{L[6]}</textarea>
+<div class="type"><div id="back" aria-hidden="true"></div><textarea id="text" maxlength="300" rows="2" spellcheck="false">{L[6]}</textarea></div>
 <div class="chips" role="group" aria-label="例文">{chips}</div>
 <h2 id="sz">モデルのサイズ</h2>
 <div id="voices" role="group" aria-labelledby="sz">
@@ -161,7 +171,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <div class="bar"><button id="go" type="button">再生</button><button id="all" type="button">すべて順に再生</button>
 <label class="speed">プリセット <select id="preset"></select></label>
 <button id="adjust" type="button" aria-expanded="false" aria-controls="tune">声を調整</button>
-<button id="save" type="button">WAVで保存</button></div>
+<span class="split"><button id="save" type="button">WAVで保存</button><select id="kind" aria-label="保存する形式" title="保存する形式"><option value="wav">WAV</option><option value="mp3">MP3</option></select></span></div>
 <div id="tune" role="group" aria-label="声の調整" hidden>
 <div class="dial"><label for="t-speed">話速</label><span>遅い</span><input type="range" id="t-speed" data-set="speed" min="50" max="250" step="1"><span>速い</span><output id="t-speed-v" for="t-speed"></output></div>
 <div class="dial"><label for="t-pitch">高さ</label><span>低い</span><input type="range" id="t-pitch" data-set="pitch" min="50" max="200" step="1"><span>高い</span><output id="t-pitch-v" for="t-pitch"></output></div>
@@ -176,7 +186,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 </div>
 </div></header>
 <main>
-<p class="dim">音声はすべて、ボタンを押したときにブラウザ内で合成しています。テキストは外部に送信しません。再生中に別のサイズやプリセットを選んだり、声を調整したりすると、同じ位置から切り替わります。保存した設定は、このブラウザの中だけに残ります。米粒の面積は、音響モデルのサイズに比例しています。mame-tts と chibi-tts は、各プロジェクトが公開しているエンジンとモデルを、選択したときに追加で読み込みます（約0.7 MBと約3.8 MB）。音声は、すべて共通の mio です。聞き比べやすいよう、mame-tts は音量のみ1.6倍に上げています。Irodori-TTS は約3.5 GBあるため、このページでは動作しません。ブラウザからはOSの読み取得機能を利用できないため、このデモでは読みとアクセントの推定に chibi-yomi（6.8MB）を使用しています（形容詞「いい」のアクセントのみ補正）。</p>
+<p class="dim">音声はすべて、ボタンを押したときにブラウザ内で合成しています。テキストは外部に送信しません。再生中に別のサイズやプリセットを選んだり、声を調整したりすると、同じ位置から切り替わります。読み上げ中の語には、背景色が付きます。保存した設定は、このブラウザの中だけに残ります。米粒の面積は、音響モデルのサイズに比例しています。mame-tts と chibi-tts は、各プロジェクトが公開しているエンジンとモデルを、選択したときに追加で読み込みます（約0.7 MBと約3.8 MB）。音声は、すべて共通の mio です。聞き比べやすいよう、mame-tts は音量のみ1.6倍に上げています。Irodori-TTS は約3.5 GBあるため、このページでは動作しません。ブラウザからはOSの読み取得機能を利用できないため、このデモでは読みとアクセントの推定に chibi-yomi（6.8MB）を使用しています（形容詞「いい」のアクセントのみ補正）。</p>
 
 <h2>概要</h2>
 <p>漢字の読みにはOS標準の辞書機能を利用し、オフラインで動作します。kome.tts は音質を優先したモデル、<b>kome-min.tts</b> はサイズの限界を検証した最小版です。kome-min.tts は音質がやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。</p>
@@ -327,6 +337,7 @@ afplay out/01.wav</code></pre>
 <dt><a href="https://github.com/o24s/haqumei">Haqumei</a>（o24s、Apache-2.0）</dt><dd>chibi-tts の学習データの読みとアクセント</dd>
 <dt><a href="https://github.com/shunmoridev/mame-tts">mame-tts</a>（shunmoridev、Apache-2.0）</dt><dd>音響モデルの構造と学習コードの一部、辞書内蔵版の読み</dd>
 <dt><a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>（hexgrad、Apache-2.0）</dt><dd>mame-tts の音響モデルに含まれる英語音声の教師モデル（kome-tts では未使用）</dd>
+<dt><a href="https://github.com/shijinyu/lamejs">lamejs</a>（<a href="https://lame.sourceforge.io/">LAME</a> のJavaScript版、LGPL-3.0）</dt><dd>このページのMP3保存（無改変。<a href="source/web/lamejs/">ソースとライセンス</a>）</dd>
 </dl>
 <p>評価と学習には、以下のデータを使用しています。データ本体は含みません。</p>
 <ul>
