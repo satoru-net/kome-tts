@@ -33,10 +33,10 @@ export async function open(source) {
       return new Float32Array(x.memory.buffer, x.sound(), n).slice();
     },
     sentences(t) { const b = enc.encode(t); x.split(put(b), b.length); return answer().split("\n").filter(Boolean); },
-    /** how: a speed, or { speed, pitch, accent, timbre, volume }; pitch and timbre in semitones, the others 1 as the voice is, accent 0 = flat */
+    /** how: a speed, or { speed, pitch, accent, timbre, volume, whisper }; pitch and timbre in semitones, the others 1 as the voice is, accent 0 = flat, whisper 0 to 1 */
     say(sentence, how = 1) {
-      const { speed = 1, pitch = 0, accent = 1, timbre = 0, volume = 1 } = typeof how === "number" ? { speed: how } : how;
-      const b = enc.encode(sentence), n = x.say_as(put(b), b.length, speed, pitch, accent, timbre, volume);
+      const { speed = 1, pitch = 0, accent = 1, timbre = 0, volume = 1, whisper = 0 } = typeof how === "number" ? { speed: how } : how;
+      const b = enc.encode(sentence), n = x.say_as(put(b), b.length, speed, pitch, accent, timbre, volume, whisper);
       const pcm = new Float32Array(x.memory.buffer, x.sound(), n).slice(), reading = answer();
       x.marks();
       const [text, ...marks] = answer().split("\n");

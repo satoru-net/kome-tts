@@ -14,10 +14,11 @@ pub const SYMBOLS: &str = "<pad> <bos> <eos> <sp> <unk> _ ? ! a i u e o A I U E 
 pub struct Voice { d: usize, ex: usize, enc: (usize, usize), dec: (usize, usize), w: HashMap<String, Vec<f32>> }
 
 pub struct Say { pub voice: usize, pub speed: f32, /// semitones
-    pub shift: f32, pub range: f32, pub seed: u64 }
+    pub shift: f32, pub range: f32, pub seed: u64, /// 0 = a voice, 1 = breath alone
+    pub whisper: f32 }
 
 /// The speaker of kome-tts, as it is.
-impl Default for Say { fn default() -> Self { Self { voice: 1, speed: 1.0, shift: 0.0, range: 1.0, seed: 0 } } }
+impl Default for Say { fn default() -> Self { Self { voice: 1, speed: 1.0, shift: 0.0, range: 1.0, seed: 0, whisper: 0.0 } } }
 
 fn half(h: u16) -> f32 {
     let (e, f) = ((h >> 10 & 31) as i32, (h & 1023) as f32);
@@ -135,7 +136,7 @@ fn shape(src: &[f64], n: usize, hop: usize, cep: impl Fn(usize, &mut [f64]), mut
 }
 
 /// The numbers of each frame -> sound.
-fn vocode(v: &[f32], rough: f64, seed: Option<u64>) -> Vec<f64> {
+fn vocode(v: &[f32], rough: f64, seed: Option<u64>, whisper: f64) -> Vec<f64> {
     let t_all = v.len() / OUT;
     let g = |t: usize, k: usize| v[t * OUT + k] as f64;
     let f0 = |t: usize| (200.0 * g(t, 0).exp()).clamp(50.0, 1100.0).ln();
@@ -152,6 +153,11 @@ fn vocode(v: &[f32], rough: f64, seed: Option<u64>) -> Vec<f64> {
             let s = if d.abs() < 1e-6 { n } else { ((n + 0.5) * th).sin() / d - 0.5 };
             pulse.push((s + (h - n) * ((n + 1.0) * th).cos()) * (2.0 / h).sqrt());
         }
+    }
+    if whisper > 0.0 {
+        // breath as strong as the pulses, through the same mouth
+        let n = Noise(7).gauss(pulse.len());
+        pulse.iter_mut().zip(n).for_each(|(p, n)| *p = *p * (1.0 - whisper).sqrt() + n * whisper.sqrt());
     }
     let lift = |i: usize| if i == 0 { 2.0 } else { 1.0 / (1.0 + i as f64 / 4.0) };
     let mut rnd = Noise(seed.unwrap_or(0));
@@ -270,7 +276,7 @@ impl Voice {
             for k in 0..OUT { r[k] = (r[k] + outb[k]) * std[k] + mean[k] }
             r[0] = MID[o.voice] + (r[0] - MID[o.voice]) * o.range + o.shift * std::f32::consts::LN_2 / 12.0;
         }
-        let y = vocode(&v, if o.voice == 0 && breath { 1.2 } else { 0.0 }, breath.then_some(o.seed));
+        let y = vocode(&v, if o.voice == 0 && breath { 1.2 } else { 0.0 }, breath.then_some(o.seed), o.whisper.clamp(0.0, 1.0) as f64);
         let n = y.len() as f64;
         let fade = |z: f64| 0.5 - 0.5 * (PI * z.clamp(0.0, 1.0)).cos();
         let (a, b) = ((ends.0 * HOP) as f64 / 4.0, (ends.1 * HOP) as f64 / 4.0);

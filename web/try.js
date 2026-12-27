@@ -3,18 +3,44 @@ import { open } from "./mini.js";
 const $ = id => document.getElementById(id), rows = [...document.querySelectorAll("[data-voice]")], chips = [...document.querySelectorAll(".chips button")];
 const FILES = [["kome.wasm", 1.0], ["chibi-yomi-int4.gguf", 6.8]];
 // how to speak: in percent, 100 is the voice as it is; gap in seconds
-const PLAIN = { speed: 100, pitch: 100, accent: 100, timbre: 100, volume: 100, gap: .2, flat: false };
-const PRESETS = Object.entries({
-  "標準": {}, "ゆっくり": { speed: 75, gap: .5 }, "早口": { speed: 160, gap: .1 },
-  "落ち着いた声": { speed: 90, pitch: 80, accent: 80, timbre: 90 },
-  "幼い声": { pitch: 112, timbre: 120 }, "感情たっぷり": { speed: 95, accent: 170, gap: .3 },
-  "眠そう": { speed: 62, volume: 80, pitch: 88, accent: 45, gap: 1 },
-  "小人": { speed: 125, pitch: 150, accent: 120, timbre: 135 }, "大男": { speed: 80, volume: 120, pitch: 58, timbre: 75, gap: .5 },
-  "ロボット": { speed: 95, pitch: 90, timbre: 92, gap: .3, flat: true }, "宇宙人": { speed: 110, pitch: 165, timbre: 82, flat: true },
-}).map(([name, s]) => ({ name, set: { ...PLAIN, ...s } }));
+const PLAIN = { speed: 100, pitch: 100, accent: 100, timbre: 100, volume: 100, gap: .2, flat: false, whisper: 0, low: 0, crowd: 0, shake: 0, wobble: 0, mask: 0, rough: 0, muffle: 0, phone: 0, noise: 0, echo: 0, reverb: 0 };
+const GROUPS = {
+  "基本": {
+    "標準": {}, "ゆっくり": { speed: 75, gap: .5 }, "早口": { speed: 160, gap: .1 },
+    "落ち着いた声": { speed: 90, pitch: 80, accent: 80, timbre: 90 }, "幼い声": { pitch: 112, timbre: 120 },
+    "感情たっぷり": { speed: 95, accent: 170, gap: .3 }, "ささやき": { speed: 88, accent: 80, gap: .4, whisper: 100 },
+  },
+  "人物": {
+    "眠そう": { speed: 62, volume: 80, pitch: 88, accent: 45, gap: 1 }, "おばあさん": { speed: 68, pitch: 90, accent: 90, timbre: 95, gap: .9, whisper: 35, shake: 65 },
+    "泣きそうな声": { speed: 84, pitch: 132, accent: 55, timbre: 106, gap: .6, whisper: 30, shake: 100 }, "酔っぱらい": { speed: 70, pitch: 85, accent: 150, timbre: 90, gap: .6, wobble: 75 },
+    "大男": { speed: 80, volume: 120, pitch: 58, timbre: 75, gap: .5 }, "犯罪者風（低い声）": { pitch: 64, accent: 70, timbre: 73, gap: .3, mask: 65 },
+    "犯罪者風（高い声）": { speed: 105, pitch: 160, accent: 70, timbre: 126, gap: .3, mask: 60 }, "大勢の声": { speed: 88, gap: .5, low: 45, crowd: 100, reverb: 20 },
+  },
+  "ファンタジー": {
+    "神の声": { speed: 72, pitch: 72, accent: 80, timbre: 84, gap: .9, reverb: 85, echo: 25, low: 45 },
+    "魔王": { speed: 72, volume: 120, pitch: 52, accent: 110, timbre: 68, gap: .7, reverb: 40, low: 80, mask: 20 },
+    "妖精": { speed: 105, pitch: 150, accent: 140, timbre: 124, gap: .4, reverb: 60, echo: 35, whisper: 15 },
+    "小人": { speed: 125, pitch: 150, accent: 120, timbre: 135 },
+    "幽霊": { speed: 60, pitch: 118, accent: 35, timbre: 94, gap: 1.2, reverb: 90, whisper: 70, shake: 35 },
+    "ゾンビ": { speed: 55, volume: 120, pitch: 56, accent: 30, timbre: 78, gap: 1, whisper: 30, wobble: 35, rough: 40 },
+    "のろいの声": { speed: 65, pitch: 70, accent: 25, timbre: 88, gap: .8, reverb: 35, low: 60, crowd: 70, whisper: 65 },
+  },
+  "機械": {
+    "ロボット": { speed: 95, pitch: 90, timbre: 92, gap: .3, flat: true, mask: 45 }, "壊れたロボット": { speed: 80, pitch: 80, gap: .5, flat: true, mask: 90, rough: 50, wobble: 65 },
+    "人工知能": { speed: 102, pitch: 112, accent: 35, timbre: 95, gap: .4, crowd: 55, echo: 15, reverb: 30 }, "宇宙人": { speed: 110, pitch: 165, timbre: 82, flat: true, shake: 70 },
+  },
+  "場所・音": {
+    "電話": { phone: 75 }, "無線": { speed: 118, accent: 80, gap: .3, phone: 90, rough: 70, noise: 35 }, "古いラジオ": { speed: 90, pitch: 92, accent: 115, gap: .4, phone: 65, noise: 75, wobble: 30 },
+    "メガホン": { volume: 150, pitch: 115, accent: 130, phone: 80, rough: 100, echo: 20 }, "館内放送": { speed: 84, pitch: 106, gap: .9, phone: 50, reverb: 50, echo: 30 },
+    "お風呂": { accent: 115, gap: .5, reverb: 60 }, "大聖堂": { speed: 85, gap: 1.2, reverb: 100 }, "洞窟": { speed: 88, gap: 1, reverb: 65, echo: 50, muffle: 25 },
+    "やまびこ": { speed: 85, volume: 120, pitch: 108, accent: 125, gap: 1.6, reverb: 10, echo: 95 },
+    "水の中": { speed: 85, muffle: 68, wobble: 55, reverb: 25 }, "隣の部屋": { muffle: 58, reverb: 15 }, "夢の中": { speed: 78, pitch: 106, gap: .8, crowd: 80, reverb: 60, wobble: 50, muffle: 25 },
+  },
+};
+const PRESETS = Object.entries(GROUPS).flatMap(([group, l]) => Object.entries(l).map(([name, s]) => ({ group, name, set: { ...PLAIN, ...s } })));
 let set = { ...PLAIN }, own = [];
 const same = (a, b) => Object.keys(PLAIN).every(k => a[k] === b[k]), semitones = p => 12 * Math.log2(p / 100);
-const how = s => ({ speed: s.speed / 100, pitch: semitones(s.pitch), accent: s.flat ? 0 : s.accent / 100, timbre: semitones(s.timbre), volume: s.volume / 100 });
+const how = s => ({ speed: s.speed / 100, pitch: semitones(s.pitch), accent: s.flat ? 0 : s.accent / 100, timbre: semitones(s.timbre), volume: s.volume / 100, whisper: s.whisper / 100 });
 const audio = new Audio(), wave = $("wave"), made = new Map();
 let engine, reader, voice = "16kb", shown = null, busy = false, turn = 0, queue = [];
 
@@ -133,7 +159,82 @@ function spoken(t, said) {
   out.forEach((o, k) => { for (let i = o.i + 1; i < (out[k + 1]?.i ?? words.length) && words[i].letters; i++) o.end = words[i].end; });
   return out;
 }
-/** The present text in voice v: { url, pcm, took, words }. */
+const power = x => { let a = 0; for (const v of x) a += v * v; return Math.sqrt(a / Math.max(1, x.length)); };
+/** The voice through a machine: a hum multiplied into it. */
+const masked = (x, much) => x.map((v, i) => { const d = Math.tanh(v * (1 + 4 * much)) / (1 + 2 * much); return d * (1 - much * .8 + much * 1.3 * Math.sin(2 * Math.PI * 52 * i / 24000)); });
+/** Only what is below (or above) a pitch, 24 dB an octave. */
+function passed(x, hz, above) {
+  const w = 2 * Math.PI * Math.min(hz, 11500) / 24000, c = Math.cos(w);
+  for (const q of [.5412, 1.3066]) {
+    const a = Math.sin(w) / (2 * q), n = 1 + a, b1 = (above ? -1 - c : 1 - c) / n, b0 = Math.abs(b1) / 2, a1 = -2 * c / n, a2 = (1 - a) / n, y = new Float32Array(x.length);
+    let p = 0, pp = 0, o = 0, oo = 0;
+    for (let i = 0; i < x.length; i++) { const v = b0 * (x[i] + pp) + b1 * p - a1 * o - a2 * oo; pp = p; p = x[i]; oo = o; o = v; y[i] = v; }
+    x = y;
+  }
+  return x;
+}
+/** The sound read at a place that swings: vibrato, and voices that are not quite together. */
+function swung(x, late, deep, hz, phase = 0) {
+  return x.map((_, i) => {
+    const p = i - late - deep * (1 + Math.sin(2 * Math.PI * hz * i / 24000 + phase)), k = Math.floor(p), f = p - k;
+    return k < 0 ? 0 : x[k] * (1 - f) + (x[k + 1] ?? 0) * f;
+  });
+}
+const FX = ["crowd", "shake", "wobble", "mask", "rough", "noise", "phone", "muffle"];
+/** All that is done to the voice itself, before the room it is in. */
+function treated(x, s) {
+  const on = k => s[k] / 100;
+  if (s.crowd) {
+    const all = x.slice();
+    [[260, 60, .7], [520, 75, .9], [840, 90, .6], [1150, 70, 1.1], [1500, 95, .8]].forEach(([late, deep, hz], n) => { const y = swung(x, late, deep, hz, n * 1.3); for (let i = 0; i < x.length; i++) all[i] += y[i] * on("crowd"); });
+    x = all;
+  }
+  if (s.shake) { const k = on("shake"); x = swung(x, 0, 34 * k, 6.1).map((v, i) => v * (1 - .38 * k * (1 + Math.sin(2 * Math.PI * 6.1 * i / 24000 + 1)))); }
+  if (s.wobble) x = swung(swung(x, 0, 520 * on("wobble"), .75), 0, 130 * on("wobble"), 1.9);
+  if (s.mask) x = masked(x, on("mask"));
+  if (s.rough) { const g = (1 + 24 * on("rough")) * .15 / (power(x) || 1); x = x.map(v => Math.tanh(v * g)); }
+  if (s.noise) {
+    const loud = power(x) * .55 * on("noise");
+    let hold = 0;
+    x = x.map(v => { if (Math.random() < .0006) hold = (Math.random() - .5) * 14; hold *= .8; return v + loud * ((Math.random() - .5) * 2 + hold); });
+  }
+  if (s.phone) x = passed(passed(x, 60 + 440 * on("phone"), true), 8000 * (2600 / 8000) ** on("phone"));
+  if (s.muffle) x = passed(x, 7000 * (330 / 7000) ** on("muffle"));
+  return x;
+}
+/** A hall (reverb) and a mountain (echo), each from 0 to 1; the sound gets longer by what still rings. */
+function ringing(x, reverb, echo) {
+  const long = x.length + Math.round(24000 * Math.max(reverb && 1 + 4 * reverb, echo && 1 + 3.5 * echo));
+  const dry = new Float32Array(long);
+  dry.set(x);
+  if (echo) for (let d = 10800, i = d; i < long; i++) dry[i] += dry[i - d] * .68 * echo;
+  const out = dry.slice();
+  if (reverb) {
+    const time = .5 + 4 * reverb, wet = new Float32Array(long);
+    for (const n of [911, 971, 1043, 1109, 1163, 1217, 1277, 1319]) {
+      const line = new Float32Array(n), g = 10 ** (-3 * n / (time * 24000));
+      let soft = 0;
+      for (let i = 0, k = 0; i < long; i++) { const y = line[k]; soft += .62 * (y - soft); line[k] = dry[i] + soft * g; wet[i] += y / 8; if (++k === n) k = 0; }
+    }
+    for (const n of [307, 241, 187, 127]) {
+      const line = new Float32Array(n);
+      for (let i = 0, k = 0; i < long; i++) { const y = line[k], v = wet[i] + y * .5; line[k] = v; wet[i] = y - v * .5; if (++k === n) k = 0; }
+    }
+    // as loud as the voice, then mixed; a little later than the voice, so that the words stay clear
+    const much = reverb * .62 * power(dry) / (power(wet) || 1), late = 720;
+    for (let i = late; i < long; i++) out[i] += wet[i - late] * much;
+  }
+  let end = long;
+  while (end > x.length && Math.abs(out[end - 1]) < .003) end--;
+  for (let i = 0, n = Math.min(2400, end); i < n; i++) out[end - 1 - i] *= i / n;
+  return out.subarray(0, end);
+}
+/** As loud as it was before, and never above the top. */
+function even(x, was) {
+  const g = was / (power(x) || 1);
+  return x.map(v => { const y = v * g, a = Math.abs(y); return a < .7 ? y : Math.sign(y) * (.7 + .28 * Math.tanh((a - .7) / .28)); });
+}
+/** The present text in voice v: { url, pcm, took, words, body: samples without what rings on after the last word }. */
 async function sound(v) {
   const t = text(), now = { ...set }, h = how(now), k = [v, ...Object.values(now), t].join("|");
   // a slider makes many sounds: only the last ones are kept
@@ -153,6 +254,11 @@ async function sound(v) {
     for (const s of e.sentences(t)) {
       const got = other ? { pcm: other(s, h) } : e.say(s, h);
       let { pcm } = got;
+      if (now.low && pcm.length) {
+        // the same words an octave lower: the times are the same, since only the pitch differs
+        const deep = { ...h, pitch: h.pitch - 12 }, under = other ? other(s, deep) : e.say(s, deep).pcm, was = power(pcm), k = now.low / 100;
+        pcm = even(pcm.map((x, i) => x + (under[i] ?? 0) * k), was);
+      }
       if (other && (h.timbre || h.volume !== 1)) pcm = e.form(pcm, h.timbre, h.volume);
       if (!pcm.length) continue;
       const rest = new Float32Array(Math.round(now.gap * 24000));
@@ -160,15 +266,18 @@ async function sound(v) {
       said.push({ s, begin, length: pcm.length, ...got });
       begin += pcm.length + rest.length;
     }
-    const took = (performance.now() - start) / 1000;
-    list.pop();
     if (!list.length) throw new Error("unreadable");
+    list.pop();
+    let pcm = joined(list);
+    const body = pcm.length, was = power(pcm);
+    if (FX.some(k => now[k])) pcm = even(treated(pcm, now), was);
+    if (now.reverb || now.echo) { const wet = ringing(pcm, now.reverb / 100, now.echo / 100); pcm = even(wet, was * Math.sqrt(body / wet.length)); }
+    const took = (performance.now() - start) / 1000;
     // the other engines do not say when they speak what: kome.tts, which learnt from the same voice, tells it
     if (other) { e.openVoice(); for (const x of said) { const { text, moras } = e.say(x.s, h); Object.assign(x, { text, moras }); } }
-    const pcm = joined(list);
     let words = [];
     try { words = spoken(t, said); } catch (x) { console.error(x); }
-    return { url: URL.createObjectURL(wav([pcm])), pcm, took, words };
+    return { url: URL.createObjectURL(wav([pcm])), pcm, took, words, body };
   })().catch(e => { made.delete(k); throw e; }));
   return made.get(k);
 }
@@ -232,7 +341,8 @@ async function play(from = 0) {
   try {
     const s = await sound(v);
     if (mine !== turn) return;
-    if (from === "here") from = place();
+    // the ringing after the end differs: the place is counted in the words
+    if (from === "here") from = shown && audio.src === shown.url ? Math.min(.999, audio.currentTime * 24000 / shown.body * s.body / s.pcm.length) : 0;
     audio.src = s.url;
     await new Promise((r, no) => { audio.onloadedmetadata = r; audio.onerror = no; });
     if (mine !== turn) return;
@@ -262,7 +372,7 @@ const list = () => [...PRESETS, ...own], chosen = () => list().find(p => same(p.
 try { own = (JSON.parse(localStorage.getItem("kome-tts-presets")) ?? []).map(p => ({ name: String(p.name), set: { ...PLAIN, ...p.set } })).filter(p => dials.every(d => p.set[d.dataset.set] >= +d.min && p.set[d.dataset.set] <= +d.max)); } catch { own = []; }
 function options() {
   const group = (name, l, from) => { const g = document.createElement("optgroup"); g.label = name; l.forEach((p, i) => g.append(new Option(p.name, from + i))); return g; };
-  $("preset").replaceChildren(group("プリセット", PRESETS, 0), ...own.length ? [group("保存した設定", own, PRESETS.length)] : [], new Option("調整中", "", false, false));
+  $("preset").replaceChildren(...Object.keys(GROUPS).map(g => group(g, PRESETS.filter(p => p.group === g), PRESETS.findIndex(p => p.group === g))), ...own.length ? [group("保存した設定", own, PRESETS.length)] : [], new Option("調整中", "", false, false));
 }
 function show() {
   for (const d of dials) { const v = set[d.dataset.set]; d.value = v; $(d.id + "-v").textContent = d.dataset.set === "gap" ? v.toFixed(1) + "秒" : v + "%"; }

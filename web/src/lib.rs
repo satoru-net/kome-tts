@@ -70,7 +70,7 @@ pub extern "C" fn split(p: *mut u8, n: usize) {
 
 /// One sentence -> samples (24 kHz) at `sound()`; the reading is the answer.
 #[no_mangle]
-pub extern "C" fn say(p: *mut u8, n: usize, speed: f32) -> usize { say_as(p, n, speed, 0.0, 1.0, 0.0, 1.0) }
+pub extern "C" fn say(p: *mut u8, n: usize, speed: f32) -> usize { say_as(p, n, speed, 0.0, 1.0, 0.0, 1.0, 0.0) }
 
 /// The size of the mouth, in semitones: a sound that was spoken lower and slower by as much, played faster. And the loudness.
 fn formed(mut pcm: Vec<f32>, timbre: f32, volume: f32) -> Vec<f32> {
@@ -86,14 +86,14 @@ pub extern "C" fn form(p: *mut u8, n: usize, timbre: f32, volume: f32) -> usize 
     APP.with(|a| a.borrow_mut().as_mut().map_or(0, |a| { a.pcm = formed(x, timbre, volume); a.pcm.len() }))
 }
 
-/// `say` with everything that can be set: pitch and timbre in semitones, the others 1 as the voice is; accent 0 is flat.
+/// `say` with everything that can be set: pitch and timbre in semitones, the others 1 as the voice is; accent 0 is flat; whisper from 0 to 1.
 #[no_mangle]
-pub extern "C" fn say_as(p: *mut u8, n: usize, speed: f32, pitch: f32, accent: f32, timbre: f32, volume: f32) -> usize {
+pub extern "C" fn say_as(p: *mut u8, n: usize, speed: f32, pitch: f32, accent: f32, timbre: f32, volume: f32, whisper: f32) -> usize {
     let s = String::from_utf8(taken(p, n)).unwrap_or_default();
     APP.with(|a| {
         let mut a = a.borrow_mut();
         let Some(a) = a.as_mut() else { return 0 };
-        let how = Say { speed: speed / 2f32.powf(timbre / 12.0), shift: pitch - timbre, range: accent, ..Say::default() };
+        let how = Say { speed: speed / 2f32.powf(timbre / 12.0), shift: pitch - timbre, range: accent, whisper, ..Say::default() };
         a.marks.clear();
         let got = match &a.reader {
             Some(r) => {
