@@ -27,9 +27,16 @@ export async function open(source) {
     openVoice(b) { if (!(b ? x.open_voice(put(b), b.length) : x.open_voice(0, 0))) throw new Error("the voice could not be opened"); },
     /** true where a text cannot be read without the reading model */
     needsReader: t => !kanji && /[\p{Script=Han}々〆ヶ]/u.test(t),
+    /** the timbre and the volume for a sound of another engine, which spoke it slower and lower by the timbre */
+    form(pcm, timbre, volume) {
+      const b = new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength), n = x.form(put(b), b.length, timbre, volume);
+      return new Float32Array(x.memory.buffer, x.sound(), n).slice();
+    },
     sentences(t) { const b = enc.encode(t); x.split(put(b), b.length); return answer().split("\n").filter(Boolean); },
-    say(sentence, speed = 1) {
-      const b = enc.encode(sentence), n = x.say(put(b), b.length, speed);
+    /** how: a speed, or { speed, pitch, accent, timbre, volume }; pitch and timbre in semitones, the others 1 as the voice is, accent 0 = flat */
+    say(sentence, how = 1) {
+      const { speed = 1, pitch = 0, accent = 1, timbre = 0, volume = 1 } = typeof how === "number" ? { speed: how } : how;
+      const b = enc.encode(sentence), n = x.say_as(put(b), b.length, speed, pitch, accent, timbre, volume);
       return { pcm: new Float32Array(x.memory.buffer, x.sound(), n).slice(), reading: answer() };
     },
   };

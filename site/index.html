@@ -85,6 +85,21 @@ button,select{font:inherit;cursor:pointer}
 .bar button,.bar select{min-height:46px;padding:0 16px;color:#fff;background:transparent;border:1px solid #7fa28f;border-radius:8px}
 .bar select{padding:0 8px;background:#1d4a35}
 .bar #go{min-width:128px;font-weight:600;font-size:18px;color:#1d4a35;background:#f2c14e;border-color:#f2c14e}
+#tune{margin:14px 0 0;padding:14px 16px;border-radius:8px;background:#285a43}
+#tune[hidden]{display:none}
+.dial{display:grid;grid-template-columns:5.6em 3em minmax(0,1fr) 3em 3.4em;gap:8px;align-items:center;min-height:40px}
+.dial label,.foot label{margin:0!important;color:#fff!important}
+.dial span{font-size:13px;color:#c3d7cb}.dial span:first-of-type,.dial output{text-align:right}
+.dial output{font-size:15px;font-variant-numeric:tabular-nums}
+.dial input{width:100%;height:32px;margin:0;accent-color:#f2c14e}
+.dial input:disabled{opacity:.35}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.foot label{display:flex!important;align-items:center;gap:8px;min-height:40px;margin-right:auto!important}
+.foot input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:#f2c14e}
+#tune button{min-height:40px;padding:0 14px;font-size:15px;color:#fff;background:transparent;border:1px solid #7fa28f;border-radius:8px}
+#tune button:disabled{opacity:.45;cursor:default}
+#keep-name{flex:1 1 9em;min-width:0;min-height:40px;padding:0 12px;font:inherit;font-size:16px;color:#16241c;background:#fff;border:0;border-radius:8px}
+@media (max-width:480px){.dial{grid-template-columns:4.9em minmax(0,1fr) 3.2em;gap:6px}.dial label{font-size:14px!important}.dial span{display:none}.bar .speed{flex:1 1 100%}.bar .speed select{flex:1}.bar #adjust,.bar #save{flex:1 1 40%}}
 .tool .speed{margin:0;display:flex;align-items:center;gap:8px}
 #state{min-height:1.8em;margin:12px 0 0;font-size:15px;color:#dbe8e0}
 header :focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
@@ -127,13 +142,24 @@ ul li,.steps li{padding:3px 0;border:0}
 </div>
 <canvas id="wave" height="72" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
 <div class="bar"><button id="go" type="button">再生</button><button id="all" type="button">すべて順に再生</button>
-<label class="speed">速度 <select id="speed"><option value="0.75">0.75倍</option><option value="1" selected>1倍</option><option value="1.25">1.25倍</option><option value="1.5">1.5倍</option></select></label>
+<label class="speed">プリセット <select id="preset"></select></label>
+<button id="adjust" type="button" aria-expanded="false" aria-controls="tune">声を調整</button>
 <button id="save" type="button">WAVで保存</button></div>
+<div id="tune" role="group" aria-label="声の調整" hidden>
+<div class="dial"><label for="t-speed">話速</label><span>遅い</span><input type="range" id="t-speed" data-set="speed" min="50" max="250" step="1"><span>速い</span><output id="t-speed-v" for="t-speed"></output></div>
+<div class="dial"><label for="t-pitch">高さ</label><span>低い</span><input type="range" id="t-pitch" data-set="pitch" min="50" max="200" step="1"><span>高い</span><output id="t-pitch-v" for="t-pitch"></output></div>
+<div class="dial"><label for="t-accent">アクセント</label><span>弱い</span><input type="range" id="t-accent" data-set="accent" min="0" max="200" step="1"><span>強い</span><output id="t-accent-v" for="t-accent"></output></div>
+<div class="dial"><label for="t-timbre">声質</label><span>太い</span><input type="range" id="t-timbre" data-set="timbre" min="75" max="135" step="1"><span>幼い</span><output id="t-timbre-v" for="t-timbre"></output></div>
+<div class="dial"><label for="t-volume">音量</label><span>小さい</span><input type="range" id="t-volume" data-set="volume" min="0" max="300" step="1"><span>大きい</span><output id="t-volume-v" for="t-volume"></output></div>
+<div class="dial"><label for="t-gap">文の間</label><span>短い</span><input type="range" id="t-gap" data-set="gap" min="0" max="3" step="0.1"><span>長い</span><output id="t-gap-v" for="t-gap"></output></div>
+<div class="foot"><label><input type="checkbox" id="flat"> 棒読み</label><button id="plain" type="button">標準に戻す</button></div>
+<form id="keep" class="foot"><input id="keep-name" maxlength="20" placeholder="設定の名前" aria-label="設定の名前" autocomplete="off"><button>この設定を保存</button><button id="remove" type="button" hidden>選んだ設定を削除</button></form>
+</div>
 <p id="state" role="status">初回のみ、約7.8MBをダウンロードします。</p>
 </div>
 </div></header>
 <main>
-<p class="dim">音声はすべて、ボタンを押したときにブラウザ内で合成しています。テキストは外部に送信しません。再生中に別のサイズを選ぶと、同じ位置から切り替わります。米粒の面積は、音響モデルのサイズに比例しています。mame-tts と chibi-tts は、各プロジェクトが公開しているエンジンとモデルを、選択したときに追加で読み込みます（約0.7 MBと約3.8 MB）。音声は、すべて共通の mio です。聞き比べやすいよう、mame-tts は音量のみ1.6倍に上げています。Irodori-TTS は約3.5 GBあるため、このページでは動作しません。ブラウザからはOSの読み取得機能を利用できないため、このデモでは読みとアクセントの推定に chibi-yomi（6.8MB）を使用しています（形容詞「いい」のアクセントのみ補正）。</p>
+<p class="dim">音声はすべて、ボタンを押したときにブラウザ内で合成しています。テキストは外部に送信しません。再生中に別のサイズやプリセットを選んだり、声を調整したりすると、同じ位置から切り替わります。保存した設定は、このブラウザの中だけに残ります。米粒の面積は、音響モデルのサイズに比例しています。mame-tts と chibi-tts は、各プロジェクトが公開しているエンジンとモデルを、選択したときに追加で読み込みます（約0.7 MBと約3.8 MB）。音声は、すべて共通の mio です。聞き比べやすいよう、mame-tts は音量のみ1.6倍に上げています。Irodori-TTS は約3.5 GBあるため、このページでは動作しません。ブラウザからはOSの読み取得機能を利用できないため、このデモでは読みとアクセントの推定に chibi-yomi（6.8MB）を使用しています（形容詞「いい」のアクセントのみ補正）。</p>
 
 <h2>概要</h2>
 <p>漢字の読みにはOS標準の辞書機能を利用し、オフラインで動作します。kome.tts は音質を優先したモデル、<b>kome-min.tts</b> はサイズの限界を検証した最小版です。kome-min.tts は音質がやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。</p>
@@ -163,7 +189,7 @@ ul li,.steps li{padding:3px 0;border:0}
 
 <h2 id="compare">コンセプト：軽量化の系譜</h2>
 <p>kome-tts は、日本語TTSの軽量化を受け継いだプロジェクトです。</p>
-<img class="tree" src="lineage.svg?v=3612333b" width="446" height="672" alt="系譜図：Irodori-TTS の合成音声と tiny-voca の波形生成方式から chibi-tts。chibi-tts からの知識蒸留で mame-tts と、kome-tts の3サイズの音響モデル。音響モデルの構造は mame-tts から。アクセントは Haqumei、chibi-yomi、kome-tts のアクセント推定モデルの順。漢字の読みはOS標準の辞書機能。サイズは Irodori-TTS 約3.5 GB、tiny-voca 18 MB、chibi-tts 3.1 MB、mame-tts 約634 KB、kome.tts 183.7 KB、kome-min.tts 140.5 KB。">
+<img class="tree" src="lineage.svg?v=76e10cad" width="446" height="672" alt="系譜図：Irodori-TTS の合成音声と tiny-voca の波形生成方式から chibi-tts。chibi-tts からの知識蒸留で mame-tts と、kome-tts の3サイズの音響モデル。音響モデルの構造は mame-tts から。アクセントは Haqumei、chibi-yomi、kome-tts のアクセント推定モデルの順。漢字の読みはOS標準の辞書機能。サイズは Irodori-TTS 約3.5 GB、tiny-voca 18 MB、chibi-tts 3.1 MB、mame-tts 約634 KB、kome.tts 183.7 KB、kome-min.tts 140.5 KB。">
 <p class="dim">chibi-tts と chibi-yomi は4ビット版、Haqumei は辞書を含む配布パッケージ（macOS版）のサイズです。mame-tts は英語とランタイムを含みます。kome-tts はデータの合計です。</p>
 <div class="wide"><table class="cmp line">
 <tr><td></td><th scope="col">データサイズ</th><th scope="col">パラメータ数</th><th scope="col">読みの<br>文正解率</th><th scope="col">アクセント<br>一致率</th></tr>
@@ -298,6 +324,6 @@ afplay out/01.wav</code></pre>
 </ul>
 <p>各プロジェクトの開発者に感謝します。詳細なクレジットと変更点は、リポジトリの NOTICE に記載しています。</p>
 </main>
-<script type="module" src="try.js?v=3612333b"></script>
+<script type="module" src="try.js?v=76e10cad"></script>
 </body>
 </html>

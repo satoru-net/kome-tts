@@ -16,6 +16,9 @@ pub struct Voice { d: usize, ex: usize, enc: (usize, usize), dec: (usize, usize)
 pub struct Say { pub voice: usize, pub speed: f32, /// semitones
     pub shift: f32, pub range: f32, pub seed: u64 }
 
+/// The speaker of kome-tts, as it is.
+impl Default for Say { fn default() -> Self { Self { voice: 1, speed: 1.0, shift: 0.0, range: 1.0, seed: 0 } } }
+
 fn half(h: u16) -> f32 {
     let (e, f) = ((h >> 10 & 31) as i32, (h & 1023) as f32);
     let v = if e != 0 { 2f32.powi(e - 15) * (1.0 + f / 1024.0) } else { 2f32.powi(-14) * f / 1024.0 };

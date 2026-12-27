@@ -1,5 +1,5 @@
 //! The voice alone: a reading with its accents goes in, sound comes out. Texts are UTF-8 in buffers from `alloc`.
-use chibi_mini::{accent::polite, sentences, unpack, utter, voice::Voice};
+use chibi_mini::{accent::polite, sentences, unpack, utter, voice::{Say, Voice}};
 use chibi_yomi::words::Words;
 use std::cell::RefCell;
 use unicode_normalization::UnicodeNormalization;
@@ -50,7 +50,7 @@ pub extern "C" fn say(p: *mut u8, n: usize, speed: f32) -> usize {
     let y = polite(y);
     APP.with(|a| {
         let a = &mut *a.borrow_mut();
-        let got = a.voice.as_ref().ok_or("no voice".to_string()).and_then(|v| utter(v, &s.nfkc().collect::<String>(), &y, &[], speed, 0));
+        let got = a.voice.as_ref().ok_or("no voice".to_string()).and_then(|v| utter(v, &s.nfkc().collect::<String>(), &y, &[], &Say { speed, ..Say::default() }));
         (a.pcm, a.out) = match got { Ok(pcm) => (pcm, y.into_bytes()), Err(e) => (vec![], e.into_bytes()) };
         a.pcm.len()
     })

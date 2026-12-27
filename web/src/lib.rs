@@ -1,8 +1,8 @@
 //! The small voice in the browser. Without a reading model it reads kana, with the words cut by the page (Intl.Segmenter);
 //! with chibi-yomi loaded it reads kanji too. Texts go in and out as UTF-8 in buffers from `alloc`.
 use chibi_core::{gguf, memory::leak_aligned};
-use chibi_mini::{sentences, text, unpack, Mini};
-use chibi_yomi::{model::Model as Reader, words::{Span, Words}};
+use chibi_mini::{faster, good, louder, sentences, text, unpack, utter, voice::Say, Mini};
+use chibi_yomi::{model::Model as Reader, words::Words};
 use std::cell::RefCell;
 use unicode_normalization::UnicodeNormalization;
 
@@ -69,11 +69,30 @@ pub extern "C" fn split(p: *mut u8, n: usize) {
 
 /// One sentence -> samples (24 kHz) at `sound()`; the reading is the answer.
 #[no_mangle]
-pub extern "C" fn say(p: *mut u8, n: usize, speed: f32) -> usize {
+pub extern "C" fn say(p: *mut u8, n: usize, speed: f32) -> usize { say_as(p, n, speed, 0.0, 1.0, 0.0, 1.0) }
+
+/// The size of the mouth, in semitones: a sound that was spoken lower and slower by as much, played faster. And the loudness.
+fn formed(mut pcm: Vec<f32>, timbre: f32, volume: f32) -> Vec<f32> {
+    if timbre != 0.0 && !pcm.is_empty() { pcm = faster(&pcm, 2f64.powf(timbre as f64 / 12.0)) }
+    if volume != 1.0 { louder(&mut pcm, volume) }
+    pcm
+}
+
+/// The same for a sound of another engine: `n` bytes of samples in a buffer from `alloc`.
+#[no_mangle]
+pub extern "C" fn form(p: *mut u8, n: usize, timbre: f32, volume: f32) -> usize {
+    let x: Vec<f32> = taken(p, n).chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
+    APP.with(|a| a.borrow_mut().as_mut().map_or(0, |a| { a.pcm = formed(x, timbre, volume); a.pcm.len() }))
+}
+
+/// `say` with everything that can be set: pitch and timbre in semitones, the others 1 as the voice is; accent 0 is flat.
+#[no_mangle]
+pub extern "C" fn say_as(p: *mut u8, n: usize, speed: f32, pitch: f32, accent: f32, timbre: f32, volume: f32) -> usize {
     let s = String::from_utf8(taken(p, n)).unwrap_or_default();
     APP.with(|a| {
         let mut a = a.borrow_mut();
         let Some(a) = a.as_mut() else { return 0 };
+        let how = Say { speed: speed / 2f32.powf(timbre / 12.0), shift: pitch - timbre, range: accent, ..Say::default() };
         let got = match &a.reader {
             Some(r) => {
                 let (t, spans) = a.words.find(&a.mini.prepare(&s), &Words::default());
@@ -81,45 +100,23 @@ pub extern "C" fn say(p: *mut u8, n: usize, speed: f32) -> usize {
                     let kana = r.aligned(&st.logits);
                     let o = r.output(st);
                     let y = good(&t, o.tokens, &kana, &spans);
-                    Ok((a.mini.sound(&t, &y, &o.long, speed, 0)?, y))
+                    Ok((utter(a.mini.voice(), &t, &y, &o.long, &how)?, y))
                 })
             }
             None => {
                 let (t, ws) = text::words(&a.mini.prepare(&s), &text::Fix::from(FIXED.map(|(k, v)| (k.to_string(), v.to_string()))), &mut system);
                 let (m, f) = text::features(&ws);
                 let m: Vec<&str> = m.iter().map(String::as_str).collect();
-                a.mini.reading(&m, &f).and_then(|(y, l)| Ok((a.mini.sound(&t, &y, &l, speed, 0)?, y)))
+                a.mini.reading(&m, &f).and_then(|(y, l)| Ok((utter(a.mini.voice(), &t, &y, &l, &how)?, y)))
             }
         };
         match got {
-            Ok((pcm, y)) => { a.pcm = pcm; a.out = y.into_bytes() }
+            Ok((pcm, y)) => { a.pcm = formed(pcm, timbre, volume); a.out = y.into_bytes() }
             Err(e) => { a.pcm = vec![]; a.out = e.into_bytes() }
         }
         a.pcm.len()
     })
 }
-/// chibi-yomi sometimes reads the adjective いい flat; its pitch falls after the first い (今日はいい天気 = イ'イ/テ'ンキ).
-fn good(t: &str, tokens: String, kana: &[(String, usize)], spans: &[Span]) -> String {
-    let c: Vec<char> = t.chars().collect();
-    // the character each kana of the reading is of
-    let mut of: Vec<usize> = vec![];
-    let mut all: Vec<(&str, usize)> = kana.iter().filter(|k| !spans.iter().any(|s| (s.start..s.end).contains(&k.1))).map(|k| (k.0.as_str(), k.1)).collect();
-    all.extend(spans.iter().map(|s| (s.kana.as_str(), s.start)));
-    all.sort_by_key(|k| k.1);
-    for (k, i) in all { of.extend(k.chars().map(|_| i)) }
-    let (mut out, mut at) = (String::new(), 0);
-    for p in tokens.split_inclusive(['/', '_']) {
-        let n = p.chars().filter(|c| !"'/_".contains(*c)).count();
-        let from = of.get(at).copied().unwrap_or(c.len());
-        let word = c.get(from..from + 2).is_some_and(|w| matches!(w, ['い' | '良' | '好', 'い']));
-        // …といい、… is the verb 言う
-        let verb = from > 0 && c[from - 1] == 'と' && c.get(from + 2) == Some(&'、');
-        if word && !verb && p.trim_end_matches(['/', '_']) == "イイ" { out.push_str(&p.replacen("イイ", "イ'イ", 1)) } else { out.push_str(p) }
-        at += n;
-    }
-    out
-}
-
 /// Kana words whose は is not read as it is written.
 const FIXED: [(&str, &str); 6] = [("|こんにちは|", "コンニチワ"), ("|こんばんは|", "コンバンワ"), ("|では|", "デワ"), ("|には|", "ニワ"), ("|とは|", "トワ"), ("|それでは|", "ソレデワ")];
 

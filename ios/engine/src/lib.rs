@@ -1,8 +1,9 @@
 //! The small voice for Swift. Swift reads the words with the system's tokenizer; this gives accents and sound.
+use std::f64::consts::PI;
 use std::ffi::{c_char, c_void, CStr, CString};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use chibi_yomi::layer1::layer1;
+use chibi_yomi::{layer1::layer1, words::Span};
 use unicode_normalization::UnicodeNormalization;
 
 pub mod accent;
@@ -10,8 +11,21 @@ mod tables;
 pub mod text;
 pub mod voice;
 use voice::{Say, Voice};
-#[allow(dead_code)]
-mod front;
+pub mod front;
+
+/// The sound played `r` times faster, as a tape is: with a windowed sinc of 32 samples.
+pub fn faster(x: &[f32], r: f64) -> Vec<f32> {
+    let (cut, half) = ((1.0 / r).min(1.0) * 0.97, 16.0 * r.max(1.0));
+    (0..(x.len() as f64 / r) as usize).map(|i| {
+        let at = i as f64 * r;
+        let (a, b) = ((at - half).ceil().max(0.0) as usize, ((at + half).floor() as usize).min(x.len() - 1));
+        (a..=b).map(|k| {
+            let d = k as f64 - at;
+            let s = if d.abs() < 1e-9 { cut } else { (PI * d * cut).sin() / (PI * d) };
+            x[k] as f64 * s * (0.5 + 0.5 * (PI * d / half).cos())
+        }).sum::<f64>() as f32
+    }).collect()
+}
 
 /// A file in the xz container, or as it is.
 pub fn unpack(b: &[u8]) -> Result<Vec<u8>, String> {
@@ -34,8 +48,10 @@ fn gain(pcm: &[f32]) -> f32 {
 }
 
 /// Every sentence equally loud; only around a peak that would clip is it turned down, 5 ms ahead of it and back within about 60 ms.
-fn level(pcm: &mut [f32]) {
-    let gain = gain(pcm);
+pub fn level(pcm: &mut [f32]) { louder(pcm, gain(pcm)) }
+
+/// All samples times `gain`, turned down only around the peaks that would clip.
+pub fn louder(pcm: &mut [f32], gain: f32) {
     const TOP: f32 = 0.97;
     const AHEAD: usize = 120;
     let need: Vec<f32> = pcm.iter().map(|x| (TOP / (x.abs() * gain).max(TOP)).min(1.0)).collect();
@@ -77,6 +93,8 @@ impl Mini {
     /// Another voice file (voice/micro), the same readings and accents.
     pub fn set_voice(&mut self, voice: &[u8]) -> Result<(), String> { self.voice = Voice::open(&unpack(voice)?)?; Ok(()) }
 
+    pub fn voice(&self) -> &Voice { &self.voice }
+
     pub fn prepare(&self, text: &str) -> String { text.nfkc().collect::<String>().trim().to_string() }
 
     /// The reading with its marks, and which moras are long.
@@ -99,19 +117,40 @@ impl Mini {
     }
 
     /// A reading with its marks -> 24 kHz sound.
-    pub fn sound(&self, text: &str, y: &str, long: &[bool], speed: f32, seed: u64) -> Result<Vec<f32>, String> { utter(&self.voice, text, y, long, speed, seed) }
+    pub fn sound(&self, text: &str, y: &str, long: &[bool], speed: f32, seed: u64) -> Result<Vec<f32>, String> { utter(&self.voice, text, y, long, &Say { speed, seed, ..Say::default() }) }
 }
 
 /// A reading with its marks -> 24 kHz sound, with the voice alone.
-pub fn utter(voice: &Voice, text: &str, y: &str, long: &[bool], speed: f32, seed: u64) -> Result<Vec<f32>, String> {
+pub fn utter(voice: &Voice, text: &str, y: &str, long: &[bool], how: &Say) -> Result<Vec<f32>, String> {
     let l = layer1(text, y, long).map_err(|e| format!("{e:?}"))?;
     let known: Vec<String> = voice::SYMBOLS.split(' ').map(String::from).collect();
     let (ids, stress) = front::ids(&l.symbols, &l.pitch, &known, 4).ok_or("nothing to say")?;
     if ids.len() > 1000 { return Err("too long".into()) }
-    // 1 = "mio"
-    let mut pcm = voice.sound(&ids, &stress, &Say { voice: 1, speed, shift: 0.0, range: 1.0, seed }, true)?;
+    let mut pcm = voice.sound(&ids, &stress, how, true)?;
     level(&mut pcm);
     Ok(pcm)
+}
+
+/// chibi-yomi sometimes reads the adjective いい flat; its pitch falls after the first い (今日はいい天気 = イ'イ/テ'ンキ).
+pub fn good(t: &str, tokens: String, kana: &[(String, usize)], spans: &[Span]) -> String {
+    let c: Vec<char> = t.chars().collect();
+    // the character each kana of the reading is of
+    let mut of: Vec<usize> = vec![];
+    let mut all: Vec<(&str, usize)> = kana.iter().filter(|k| !spans.iter().any(|s| (s.start..s.end).contains(&k.1))).map(|k| (k.0.as_str(), k.1)).collect();
+    all.extend(spans.iter().map(|s| (s.kana.as_str(), s.start)));
+    all.sort_by_key(|k| k.1);
+    for (k, i) in all { of.extend(k.chars().map(|_| i)) }
+    let (mut out, mut at) = (String::new(), 0);
+    for p in tokens.split_inclusive(['/', '_']) {
+        let n = p.chars().filter(|c| !"'/_".contains(*c)).count();
+        let from = of.get(at).copied().unwrap_or(c.len());
+        let word = c.get(from..from + 2).is_some_and(|w| matches!(w, ['い' | '良' | '好', 'い']));
+        // …といい、… is the verb 言う
+        let verb = from > 0 && c[from - 1] == 'と' && c.get(from + 2) == Some(&'、');
+        if word && !verb && p.trim_end_matches(['/', '_']) == "イイ" { out.push_str(&p.replacen("イイ", "イ'イ", 1)) } else { out.push_str(p) }
+        at += n;
+    }
+    out
 }
 
 pub fn sentences(text: &str) -> Vec<String> { front::sentences(&front::finished(text)) }
