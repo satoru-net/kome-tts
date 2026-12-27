@@ -7,7 +7,7 @@ const PLAIN = { speed: 100, pitch: 100, accent: 100, timbre: 100, volume: 100, g
 const PRESETS = Object.entries({
   "標準": {}, "ゆっくり": { speed: 75, gap: .5 }, "早口": { speed: 160, gap: .1 },
   "落ち着いた声": { speed: 90, pitch: 80, accent: 80, timbre: 90 },
-  "元気な子ども": { speed: 115, pitch: 122, accent: 135, timbre: 122 }, "感情たっぷり": { speed: 95, accent: 170, gap: .3 },
+  "幼い声": { pitch: 112, timbre: 120 }, "感情たっぷり": { speed: 95, accent: 170, gap: .3 },
   "眠そう": { speed: 62, volume: 80, pitch: 88, accent: 45, gap: 1 },
   "小人": { speed: 125, pitch: 150, accent: 120, timbre: 135 }, "大男": { speed: 80, volume: 120, pitch: 58, timbre: 75, gap: .5 },
   "ロボット": { speed: 95, pitch: 90, timbre: 92, gap: .3, flat: true }, "宇宙人": { speed: 110, pitch: 165, timbre: 82, flat: true },
