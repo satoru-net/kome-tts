@@ -31,6 +31,13 @@ open(OUT + "/index.html", "w").write(f"""<!DOCTYPE html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>kome-tts：音響モデル15.8KBの日本語音声合成</title>
 <meta name="description" content="音響モデル15.8KBの kome-min.tts から kome.tts まで、3つのサイズをブラウザで試せる、日本語専用の軽量音声合成（試作版）。音声サンプルとソースコード。">
+<meta property="og:type" content="website"><meta property="og:site_name" content="kome-tts"><meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://git.satoru.net/kome-tts/">
+<meta property="og:title" content="kome-tts：音響モデル15.8KBの日本語音声合成">
+<meta property="og:description" content="日本語専用の軽量音声合成。3つのサイズの声を、ブラウザで試せます。">
+<meta property="og:image" content="https://git.satoru.net/kome-tts/card.png?v={__import__('hashlib').md5(open(OUT + '/card.png', 'rb').read()).hexdigest()[:8]}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="kome-tts。声のデータ、わずか15.8KB">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{{color-scheme:light dark;--bg:#fff;--ink:#1c2420;--dim:#5b6760;--line:#d9e0dc;--link:#1b6b48}}
 @media (prefers-color-scheme:dark){{:root{{--bg:#131816;--ink:#e6ece8;--dim:#9daaa3;--line:#2f3a35;--link:#7fd0a6}}}}
