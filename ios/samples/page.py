@@ -228,11 +228,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <p>漢字の読みにはOS標準の辞書機能を利用し、オフラインで動作します。kome.tts は音質を優先したモデル、<b>kome-min.tts</b> はサイズの限界を検証した最小版です。kome-min.tts は音質がやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。</p>
 <p>サンプリング周波数 24kHz ／ 女性音声1種（mio） ／ Apache License 2.0</p>
 <p class="dim">chibi-tts をベースにした非公式の派生プロジェクトです。音響モデルの構造には mame-tts のものを使用しています。各作者による公式・公認のものではありません。現在は試作版です。</p>
-<nav aria-label="目次"><a href="app/">Macアプリ</a><a href="source/">ソースコード</a><a href="#size">サイズ</a><a href="#compare">比較</a><a href="#standalone">辞書内蔵版</a><a href="#how">アーキテクチャ</a><a href="#score">ベンチマーク</a><a href="#use">使い方</a><a href="#origin">学習データ</a><a href="#thanks">謝辞</a></nav>
-
-<h2 id="app">Macアプリ</h2>
-<p><a href="app/"><img src="app/card.png" width="1200" height="630" alt="kome ボイスメーカー。軽量TTS 日本語音声読み上げツール" style="display:block;width:100%;height:auto;border-radius:10px"></a></p>
-<p><a href="app/">kome ボイスメーカー</a>は、33種類のプリセット、声の細かい調整、青空文庫の読み上げ、WAVとMP3での保存ができる、無料のMacアプリです（8.8 MB、macOS 14 以降、Apple シリコン）。</p>
+<nav aria-label="目次"><a href="source/">ソースコード</a><a href="#size">サイズ</a><a href="#compare">比較</a><a href="#standalone">辞書内蔵版</a><a href="#how">アーキテクチャ</a><a href="#score">ベンチマーク</a><a href="#use">使い方</a><a href="#origin">学習データ</a><a href="#thanks">謝辞</a></nav>
 
 <h2 id="size">モデルのサイズ</h2>
 <div class="wide"><table class="cmp">
@@ -329,7 +325,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <p class="dim">プログラム本体（約0.48 MB）と、英単語の読み辞書（54.4 KB、省略可能）は合計に含みません。読みとアクセントの推定には、mame-tts の mame-yomi を使用しています。読みの文正解率は79.6%、アクセント一致率は80.8%です（JSUT 1,000文）。macOS の Node.js と Chrome で動作を確認しました。そのほかの環境は未確認です。</p>
 
 <h2 id="use">使い方</h2>
-<p>Macですぐに使うには、アプリの <a href="app/">kome ボイスメーカー</a>をどうぞ。コマンドとiPhone用アプリは、ソースコードからビルドしてください。macOSでは Rust と Xcode が必要です。</p>
+<p>ビルド済みのバイナリは配布していません。ソースコードからビルドしてください。macOSでは Rust と Xcode が必要です。</p>
 <pre><code>git clone https://git.satoru.net/kome-tts/source/kome-tts.git ~/kome-tts
 cd ~/kome-tts/ios/engine
 cargo build --release --target aarch64-apple-darwin
