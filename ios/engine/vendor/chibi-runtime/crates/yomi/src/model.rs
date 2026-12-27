@@ -429,6 +429,11 @@ impl<'a> Model<'a> {
         self.out.apply(&y, t * k)
     }
 
+    /// The kana of `Stages::logits`, each with the index of its character (added for kome-tts).
+    pub fn aligned(&self, logits: &[f32]) -> Vec<(String, usize)> {
+        self.ctc(logits).into_iter().map(|(k, i)| (k.to_string(), i)).collect()
+    }
+
     /// The kana of the likeliest token of each slot, without repeats, blanks and marks, each with the index of the
     /// character its first slot is of.
     fn ctc(&self, logits: &[f32]) -> Vec<(&str, usize)> {

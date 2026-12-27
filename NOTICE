@@ -26,7 +26,8 @@ This is an unofficial derivative of the following works. It is not made or endor
 - chibi-runtime, by simulacra-inc (Apache-2.0), commit 5108208  https://github.com/simulacra-inc/chibi-runtime
   ios/engine/vendor/chibi-runtime holds its crates core and yomi.
   Changes: crates/core/src/linear.rs has the aarch64 (NEON) kernels of niratama/chibi-tts-android (Apache-2.0);
-  the crate yomi is without its own web interface (src/web.rs); the crate tts is left out.
+  the crate yomi is without its own web interface (src/web.rs) and
+  gives the character each kana is of (aligned in src/model.rs); the crate tts is left out.
   ios/engine/src/front.rs is a port of parts of its js/frontend.js.
 
 chibi-tts in turn began from tiny-voca by Muhammed Nazeem (Apache-2.0); its voices were designed from text captions with

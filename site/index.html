@@ -127,7 +127,7 @@ ul li,.steps li{padding:3px 0;border:0}
 </div>
 </div></header>
 <main>
-<p class="dim">音声はすべて、ボタンを押したときにブラウザ内で合成しています。テキストは外部に送信しません。再生中に別のサイズを選ぶと、同じ位置から切り替わります。米粒の面積は、音響モデルのサイズに比例しています。mame-tts と chibi-tts は、各プロジェクトが公開しているエンジンとモデルを、選択したときに追加で読み込みます（約0.7 MBと約3.8 MB）。音声は、すべて共通の mio です。mame-tts は音量のみ、kome-tts と同じ倍率で上げています。Irodori-TTS は約3.5 GBあるため、このページでは動作しません。ブラウザからはOSの読み取得機能を利用できないため、このデモでは読みとアクセントの推定に chibi-yomi（6.8MB）を使用しています。</p>
+<p class="dim">音声はすべて、ボタンを押したときにブラウザ内で合成しています。テキストは外部に送信しません。再生中に別のサイズを選ぶと、同じ位置から切り替わります。米粒の面積は、音響モデルのサイズに比例しています。mame-tts と chibi-tts は、各プロジェクトが公開しているエンジンとモデルを、選択したときに追加で読み込みます（約0.7 MBと約3.8 MB）。音声は、すべて共通の mio です。mame-tts は音量のみ、kome-tts と同じ倍率で上げています。Irodori-TTS は約3.5 GBあるため、このページでは動作しません。ブラウザからはOSの読み取得機能を利用できないため、このデモでは読みとアクセントの推定に chibi-yomi（6.8MB）を使用しています（形容詞「いい」のアクセントのみ補正）。</p>
 
 <h2>概要</h2>
 <p>漢字の読みにはOS標準の辞書機能を利用し、オフラインで動作します。kome.tts は音質を優先したモデル、<b>kome-min.tts</b> はサイズの限界を検証した最小版です。kome-min.tts は音質がやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。</p>
@@ -157,7 +157,7 @@ ul li,.steps li{padding:3px 0;border:0}
 
 <h2 id="compare">コンセプト：軽量化の系譜</h2>
 <p>kome-tts は、日本語TTSの軽量化を受け継いだプロジェクトです。</p>
-<img class="tree" src="lineage.svg?v=0264eec8" width="446" height="672" alt="系譜図：Irodori-TTS の合成音声と tiny-voca の波形生成方式から chibi-tts。chibi-tts からの知識蒸留で mame-tts と、kome-tts の3サイズの音響モデル。音響モデルの構造は mame-tts から。アクセントは Haqumei、chibi-yomi、kome-tts のアクセント推定モデルの順。漢字の読みはOS標準の辞書機能。サイズは Irodori-TTS 約3.5 GB、tiny-voca 18 MB、chibi-tts 3.1 MB、mame-tts 約634 KB、kome.tts 183.7 KB、kome-min.tts 140.5 KB。">
+<img class="tree" src="lineage.svg?v=2ace84b2" width="446" height="672" alt="系譜図：Irodori-TTS の合成音声と tiny-voca の波形生成方式から chibi-tts。chibi-tts からの知識蒸留で mame-tts と、kome-tts の3サイズの音響モデル。音響モデルの構造は mame-tts から。アクセントは Haqumei、chibi-yomi、kome-tts のアクセント推定モデルの順。漢字の読みはOS標準の辞書機能。サイズは Irodori-TTS 約3.5 GB、tiny-voca 18 MB、chibi-tts 3.1 MB、mame-tts 約634 KB、kome.tts 183.7 KB、kome-min.tts 140.5 KB。">
 <p class="dim">chibi-tts と chibi-yomi は4ビット版、Haqumei は辞書を含む配布パッケージ（macOS版）のサイズです。mame-tts は英語とランタイムを含みます。kome-tts はデータの合計です。</p>
 <div class="wide"><table class="cmp line">
 <tr><td></td><th scope="col">データサイズ</th><th scope="col">パラメータ数</th><th scope="col">読みの<br>文正解率</th><th scope="col">アクセント<br>一致率</th></tr>
@@ -292,6 +292,6 @@ afplay out/01.wav</code></pre>
 </ul>
 <p>各プロジェクトの開発者に感謝します。詳細なクレジットと変更点は、リポジトリの NOTICE に記載しています。</p>
 </main>
-<script type="module" src="try.js?v=0264eec8"></script>
+<script type="module" src="try.js?v=2ace84b2"></script>
 </body>
 </html>

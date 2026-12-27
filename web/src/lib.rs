@@ -2,7 +2,7 @@
 //! with chibi-yomi loaded it reads kanji too. Texts go in and out as UTF-8 in buffers from `alloc`.
 use chibi_core::{gguf, memory::leak_aligned};
 use chibi_mini::{sentences, text, unpack, Mini};
-use chibi_yomi::{model::Model as Reader, words::Words};
+use chibi_yomi::{model::Model as Reader, words::{Span, Words}};
 use std::cell::RefCell;
 use unicode_normalization::UnicodeNormalization;
 
@@ -77,7 +77,12 @@ pub extern "C" fn say(p: *mut u8, n: usize, speed: f32) -> usize {
         let got = match &a.reader {
             Some(r) => {
                 let (t, spans) = a.words.find(&a.mini.prepare(&s), &Words::default());
-                r.read(&t, &spans).map_err(|e| format!("{e:?}")).and_then(|o| Ok((a.mini.sound(&t, &o.tokens, &o.long, speed, 0)?, o.tokens)))
+                r.stages(&t, &spans).map_err(|e| format!("{e:?}")).and_then(|st| {
+                    let kana = r.aligned(&st.logits);
+                    let o = r.output(st);
+                    let y = good(&t, o.tokens, &kana, &spans);
+                    Ok((a.mini.sound(&t, &y, &o.long, speed, 0)?, y))
+                })
             }
             None => {
                 let (t, ws) = text::words(&a.mini.prepare(&s), &text::Fix::from(FIXED.map(|(k, v)| (k.to_string(), v.to_string()))), &mut system);
@@ -93,6 +98,28 @@ pub extern "C" fn say(p: *mut u8, n: usize, speed: f32) -> usize {
         a.pcm.len()
     })
 }
+/// chibi-yomi sometimes reads the adjective いい flat; its pitch falls after the first い (今日はいい天気 = イ'イ/テ'ンキ).
+fn good(t: &str, tokens: String, kana: &[(String, usize)], spans: &[Span]) -> String {
+    let c: Vec<char> = t.chars().collect();
+    // the character each kana of the reading is of
+    let mut of: Vec<usize> = vec![];
+    let mut all: Vec<(&str, usize)> = kana.iter().filter(|k| !spans.iter().any(|s| (s.start..s.end).contains(&k.1))).map(|k| (k.0.as_str(), k.1)).collect();
+    all.extend(spans.iter().map(|s| (s.kana.as_str(), s.start)));
+    all.sort_by_key(|k| k.1);
+    for (k, i) in all { of.extend(k.chars().map(|_| i)) }
+    let (mut out, mut at) = (String::new(), 0);
+    for p in tokens.split_inclusive(['/', '_']) {
+        let n = p.chars().filter(|c| !"'/_".contains(*c)).count();
+        let from = of.get(at).copied().unwrap_or(c.len());
+        let word = c.get(from..from + 2).is_some_and(|w| matches!(w, ['い' | '良' | '好', 'い']));
+        // …といい、… is the verb 言う
+        let verb = from > 0 && c[from - 1] == 'と' && c.get(from + 2) == Some(&'、');
+        if word && !verb && p.trim_end_matches(['/', '_']) == "イイ" { out.push_str(&p.replacen("イイ", "イ'イ", 1)) } else { out.push_str(p) }
+        at += n;
+    }
+    out
+}
+
 /// Kana words whose は is not read as it is written.
 const FIXED: [(&str, &str); 6] = [("|こんにちは|", "コンニチワ"), ("|こんばんは|", "コンバンワ"), ("|では|", "デワ"), ("|には|", "ニワ"), ("|とは|", "トワ"), ("|それでは|", "ソレデワ")];
 
