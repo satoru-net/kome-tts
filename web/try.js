@@ -9,7 +9,7 @@ const GROUPS = {
   "基本": {
     "標準": {}, "ゆっくり": { speed: 75, gap: .5 }, "早口": { speed: 160, gap: .1 },
     "落ち着いた声": { speed: 90, pitch: 80, accent: 80, timbre: 90 }, "幼い声": { pitch: 112, timbre: 120 },
-    "感情たっぷり": { speed: 95, accent: 170, gap: .3 }, "ささやき": { speed: 82, accent: 80, gap: .5, whisper: 80 }, "ヒソヒソ声": { speed: 128, volume: 45, pitch: 104, accent: 55, timbre: 106, gap: .15, whisper: 100 },
+    "感情たっぷり": { speed: 95, accent: 170, gap: .3 }, "ヒソヒソ声": { speed: 128, volume: 45, pitch: 104, accent: 55, timbre: 106, gap: .15, whisper: 100 },
   },
   "人物": {
     "眠そう": { speed: 62, volume: 80, pitch: 88, accent: 45, gap: 1 }, "おばあさん": { speed: 68, pitch: 62, accent: 90, timbre: 95, gap: .9, whisper: 35, shake: 65 },
