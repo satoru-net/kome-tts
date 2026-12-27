@@ -15,8 +15,8 @@ This is an unofficial derivative of the following works. It is not made or endor
   Its NOTICE names these sources of the voice: chibi-tts (Apache-2.0), tiny-voca (Apache-2.0), and for the English part
   of the voice Kokoro-82M by hexgrad (Apache-2.0).
 - chibi-tts, Copyright 2026 Sakasegawa (Apache-2.0)  https://github.com/simulacra-inc/chibi-tts
-  voice/kome-voice.bin (ios/App/Data/voice.lzma, compressed without loss) and voice/micro/voice-16kb.lzma,
-  voice-30kb.lzma and voice-40kb.lzma are small models trained here to imitate its voice mio, in the form of mame-tts's voice model. The voice model of mame-tts was trained by its author to imitate chibi-tts.
+  voice/kome-voice.bin (ios/App/Data/voice.lzma, compressed without loss) and voice/micro/voice-16kb.lzma
+  and voice-30kb.lzma are small models trained here to imitate its voice mio, in the form of mame-tts's voice model. The voice model of mame-tts was trained by its author to imitate chibi-tts.
   The way sound is made comes from chibi-tts.
 - chibi-yomi, by simulacra-inc (Apache-2.0)  https://github.com/simulacra-inc/chibi-yomi
   The accent model (accent/accent.bin, ios/App/Data/accent.lzma) is a small model trained on the accents chibi-yomi gives.

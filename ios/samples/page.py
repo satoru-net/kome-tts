@@ -7,9 +7,8 @@ OUT = os.path.expanduser("~/kome-tts/site")
 os.makedirs(OUT, exist_ok=True)
 L = open(H + "/text.txt").read().strip().split("\n")
 # file name, folder of micro/, name, voice bytes, parameters
-V = [("16kb", "q15-e", "kome.min-tts", 15808, "約3万"), ("30kb", "q30-e", "30KB版", 30368, "約6.5万"),
-     ("40kb", "q40-e", "40KB版", 39344, "約8.7万"),
-     ("standard", "q60-e2", "標準版", 58948, "約13.6万")]
+V = [("16kb", "q15-e", "kome-min.tts", 15808, "約3万"), ("30kb", "q30-e", "kome-30k.tts", 30368, "約6.5万"),
+     ("standard", "q60-e2", "kome.tts", 58948, "約13.6万")]
 REST = 113904 + 10812     # accents and corrections
 SHORT = ["あいさつ", "天気", "お手伝い", "数字と助数詞", "電車と料金", "昔話", "橋・端・箸"]
 chips = "".join(f'<button type="button" data-example="{i}" data-text="{t}">{n}</button>\n' for i, (t, n) in enumerate(zip(L, SHORT), 1))
@@ -31,7 +30,7 @@ open(OUT + "/index.html", "w").write(f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>kome-tts：音響モデル15.8KBの日本語音声合成</title>
-<meta name="description" content="音響モデル15.8KBの kome.min-tts から標準版まで、4つのサイズをブラウザで試せる、日本語専用の軽量音声合成（試作版）。音声サンプルとソースコード。">
+<meta name="description" content="音響モデル15.8KBの kome-min.tts から kome.tts まで、3つのサイズをブラウザで試せる、日本語専用の軽量音声合成（試作版）。音声サンプルとソースコード。">
 <style>
 :root{{color-scheme:light dark;--bg:#fff;--ink:#1c2420;--dim:#5b6760;--line:#d9e0dc;--link:#1b6b48}}
 @media (prefers-color-scheme:dark){{:root{{--bg:#131816;--ink:#e6ece8;--dim:#9daaa3;--line:#2f3a35;--link:#7fd0a6}}}}
@@ -79,7 +78,7 @@ button,select{{font:inherit;cursor:pointer}}
 #refs button{{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:12px 14px;border:2px solid transparent;border-radius:8px;background:#285a43;color:#fff;font:inherit;text-align:left;cursor:pointer}}
 #refs b{{font-size:17px}}#refs span{{font-size:13px;color:#c3d7cb}}
 #refs button[aria-pressed=true]{{background:#fff;color:#1d4a35;border-color:#f2c14e}}#refs button[aria-pressed=true] span{{color:#3c5a4a}}
-#voices{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
+#voices{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
 #voices button{{display:flex;flex-direction:column;align-items:center;padding:12px 2px 10px;color:#fff;background:#275b43;border:2px solid transparent;border-radius:8px}}
 .pot{{height:84px;display:flex;align-items:center}}
 .pot i{{display:block;height:calc(82px*var(--r))}}
@@ -111,7 +110,7 @@ button,select{{font:inherit;cursor:pointer}}
 #state{{min-height:1.8em;margin:12px 0 0;font-size:15px;color:#dbe8e0}}
 header :focus-visible{{outline:3px solid #f2c14e;outline-offset:2px}}
 @media (hover:hover){{.chips button:hover,.bar button:not(#go):hover{{border-color:#fff}}#voices button:not([aria-pressed=true]):hover{{border-color:#7fa28f}}}}
-@media (max-width:480px){{.in{{padding-top:28px}}#voices{{gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}}.name{{font-size:11px;letter-spacing:-.03em}}.pot{{height:72px}}.pot i{{height:calc(72px*var(--r))}}.bar #go,.bar #all{{flex:1 1 40%}}}}
+@media (max-width:480px){{.in{{padding-top:28px}}#voices{{gap:4px;grid-template-columns:repeat(3,minmax(0,1fr))}}.name{{font-size:11px;letter-spacing:-.03em}}.pot{{height:72px}}.pot i{{height:calc(72px*var(--r))}}.bar #go,.bar #all{{flex:1 1 40%}}}}
 nav{{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:16px}}
 pre{{overflow-x:auto;padding:12px;border:1px solid var(--line);border-radius:6px;font-size:14px;line-height:1.6}}
 ul,.steps{{list-style:disc;margin:0 0 12px;padding-left:1.4em}}
@@ -148,7 +147,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <p class="dim">音声はすべて、ボタンを押したときにブラウザ内で合成しています。テキストは外部に送信しません。再生中に別のサイズを選ぶと、同じ位置から切り替わります。米粒の面積は、音響モデルのサイズに比例しています。mame-tts と chibi-tts は、各プロジェクトが公開しているエンジンとモデルを、選択したときに追加で読み込みます（約0.7 MBと約3.8 MB）。音声は、すべて共通の mio です。mame-tts は音量のみ、kome-tts と同じ倍率で上げています。Irodori-TTS は約3.5 GBあるため、このページでは動作しません。ブラウザからはOSの読み取得機能を利用できないため、このデモでは読みとアクセントの推定に chibi-yomi（6.8MB）を使用しています。</p>
 
 <h2>概要</h2>
-<p>漢字の読みにはOS標準の辞書機能を利用し、オフラインで動作します。標準版は音質を優先したモデル、<b>kome.min-tts</b> はサイズの限界を検証した最小版です。kome.min-tts は音質がやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。</p>
+<p>漢字の読みにはOS標準の辞書機能を利用し、オフラインで動作します。kome.tts は音質を優先したモデル、<b>kome-min.tts</b> はサイズの限界を検証した最小版です。kome-min.tts は音質がやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。</p>
 <p>サンプリング周波数 24kHz ／ 女性音声1種（mio） ／ Apache License 2.0</p>
 <p class="dim">chibi-tts をベースにした非公式の派生プロジェクトです。音響モデルの構造には mame-tts のものを使用しています。各作者による公式・公認のものではありません。現在は試作版です。</p>
 <nav aria-label="目次"><a href="source/">ソースコード</a><a href="#size">サイズ</a><a href="#compare">比較</a><a href="#standalone">辞書内蔵版</a><a href="#how">アーキテクチャ</a><a href="#score">ベンチマーク</a><a href="#use">使い方</a><a href="#origin">学習データ</a><a href="#thanks">謝辞</a></nav>
@@ -157,10 +156,10 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <div class="wide"><table class="cmp">
 <tr><td></td><th scope="col">音響モデル</th><th scope="col">データ合計</th><th scope="col">パラメータ数</th></tr>
 {sizes}</table></div>
-<p>音響モデルは4サイズとも、chibi-tts を直接の教師とする知識蒸留で学習しました。日本語の1音声に絞ることで、標準版でも58.9 KBに収めています。chibi-tts と同じ80文を合成して比べると、帯域ごとの音量の差は、標準版で平均約0.3 dB、40KB版と30KB版で約0.2 dB、kome.min-tts で約0.4 dBです。声の高さや響きの再現度は、サイズが大きいほど高くなります。</p>
+<p>音響モデルは3サイズとも、chibi-tts を直接の教師とする知識蒸留で学習しました。日本語の1音声に絞ることで、kome.tts でも58.9 KBに収めています。chibi-tts と同じ80文を合成して比べると、帯域ごとの音量の差は、kome.tts で平均約0.3 dB、kome-30k.tts で約0.2 dB、kome-min.tts で約0.4 dBです。声の高さや響きの再現度は、サイズが大きいほど高くなります。</p>
 <p>いずれも、エンコーダとデコーダを各1ブロックに減らして反復使用し、重みの大部分を3ビットに量子化しています。モデルと学習コードは、リポジトリの voice/micro にあります。</p>
 
-<h3>標準版の内訳</h3>
+<h3>kome.tts の内訳</h3>
 <table>
 <tr><th scope="row">漢字の読み（OS標準の辞書機能）</th><td>0 KB</td></tr>
 <tr><th scope="row">補正辞書</th><td>11 KB</td></tr>
@@ -177,10 +176,10 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <div class="wide"><table class="cmp line">
 <tr><td></td><th scope="col">データサイズ</th><th scope="col">パラメータ数</th><th scope="col">読みの<br>文正解率</th><th scope="col">アクセント<br>一致率</th></tr>
 <tr><th scope="row"><b>Irodori-TTS</b><br>v4.1-Small</th><td>約3.5 GB</td><td>約7.7億</td><td>–</td><td>–</td></tr>
-<tr><th scope="row"><b>chibi-tts</b><br>chibi-yomi を含む</th><td>約9.9 MB</td><td>約1,480万</td><td>83.5%</td><td>85.6%</td></tr>
+<tr><th scope="row"><b>chibi-tts</b><br>chibi-yomi を含む</th><td>約9.9 MB</td><td>約1,480万</td><td>83.1%</td><td>85.3%</td></tr>
 <tr><th scope="row"><b>mame-tts</b><br>日本語部分</th><td>387 KB</td><td>約101万</td><td>79.6%</td><td>80.8%</td></tr>
-<tr><th scope="row"><b>kome-tts</b><br>標準版</th><td>184 KB</td><td>約35万</td><td>81.7%</td><td>83.9%</td></tr>
-<tr class="us"><th scope="row"><b>kome.min-tts</b><br>最小版</th><td>141 KB</td><td>約24万</td><td>81.7%</td><td>83.9%</td></tr>
+<tr><th scope="row"><b>kome.tts</b><br>音質優先</th><td>184 KB</td><td>約35万</td><td>81.7%</td><td>83.9%</td></tr>
+<tr class="us"><th scope="row"><b>kome-min.tts</b><br>最小版</th><td>141 KB</td><td>約24万</td><td>81.7%</td><td>83.9%</td></tr>
 </table></div>
 <p class="dim">Irodori-TTS は32ビット浮動小数点の重みと音声コーデックの合計（パラメータ数はコーデックを除く）、chibi-tts は4ビット版、mame-tts と kome-tts は同じ条件で可逆圧縮した値です。mame-tts は、英語とランタイムを含めた公開時のサイズが約634 KBです。精度はJSUT 1,000文を同じ評価プログラムで測定し、kome-tts はiPhoneの辞書を使用しました。Irodori-TTS の精度は、公開されている指標が異なるため掲載していません。kome-tts のサイズには、OSに内蔵された辞書を含みません。</p>
 <dl>
@@ -196,7 +195,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <li><strong>読みの取得</strong>：OSのAPIで文を単語に分割し、読みを取得します（macOS・iOSは CFStringTokenizer、Windowsは JapanesePhoneticAnalyzer）。</li>
 <li><strong>読みの補正</strong>：誤読しやすい単語を補正辞書で修正し、数字と助数詞をルールベースで処理します。</li>
 <li><strong>アクセント推定</strong>：軽量モデルがアクセント核とアクセント句の境界を推定します（約21万パラメータ）。</li>
-<li><strong>音響モデル</strong>：音素の継続長と、約10ミリ秒ごとの音響特徴量を予測します（標準版で約13.6万パラメータ）。</li>
+<li><strong>音響モデル</strong>：音素の継続長と、約10ミリ秒ごとの音響特徴量を予測します（kome.tts で約13.6万パラメータ）。</li>
 <li><strong>ボコーダー</strong>：音響特徴量から、信号処理で24kHzの波形を生成します。方式は chibi-tts と同じです。</li>
 </ol>
 
@@ -211,35 +210,36 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <dt>量子化</dt>
 <dd>重みの大部分を、アクセント推定モデルは4ビット、音響モデルは3ビットで保持しています。量子化を考慮した学習により、劣化を抑えています。</dd>
 <dt>可逆圧縮</dt>
-<dd>量子化した重みと補正辞書をLZMA2（xz形式）で圧縮し、起動時に展開します。値は完全に復元されるため、音質は変わりません。標準版は218 KBから184 KB（約16%減）、kome.min-tts は171 KBから141 KB（約18%減）になりました。</dd>
+<dd>量子化した重みと補正辞書をLZMA2（xz形式）で圧縮し、起動時に展開します。値は完全に復元されるため、音質は変わりません。kome.tts は218 KBから184 KB（約16%減）、kome-min.tts は171 KBから141 KB（約18%減）になりました。</dd>
 </dl>
 
 <h2 id="score">ベンチマーク</h2>
 <p>人手で正解を付与したデータで、読みとアクセントの精度を評価しました。</p>
 <div class="wide"><table class="cmp">
-<tr><td></td><th scope="col">kome-tts<br>（iPhone）</th><th scope="col">kome-tts<br>（Windows）</th><th scope="col">mame-tts</th></tr>
-<tr><th scope="row">JSUT：読みの文正解率</th><td>81.7%</td><td>83.4%</td><td>79.6%</td></tr>
-<tr><th scope="row">JSUT：アクセント一致率</th><td>83.9%</td><td>未測定</td><td>80.8%</td></tr>
-<tr><th scope="row">ITA：読みの正解率</th><td>89.4%</td><td>92.9%</td><td>88.9%</td></tr>
-<tr><th scope="row">JKYB：漢字の読み正解率</th><td>97.5%</td><td>97.4%</td><td>96.9%</td></tr>
+<tr><td></td><th scope="col">kome-tts<br>（iPhone）</th><th scope="col">kome-tts<br>（Windows）</th><th scope="col">chibi-tts</th><th scope="col">mame-tts</th></tr>
+<tr><th scope="row">JSUT：読みの文正解率</th><td>81.7%</td><td>83.4%</td><td>83.1%</td><td>79.6%</td></tr>
+<tr><th scope="row">JSUT：アクセント一致率</th><td>83.9%</td><td>未測定</td><td>85.3%</td><td>80.8%</td></tr>
+<tr><th scope="row">ITA：読みの正解率</th><td>89.4%</td><td>92.9%</td><td>90.6%</td><td>88.9%</td></tr>
+<tr><th scope="row">JKYB：漢字の読み正解率</th><td>97.5%</td><td>97.4%</td><td>97.2%</td><td>96.9%</td></tr>
 </table></div>
-<p class="dim">JSUTは1,000文、ITAは424文。JKYBの値は、kome-tts が補正辞書の作成に使用していない半分、mame-tts が全体での結果です。音声の自然性は未評価です。</p>
+<p class="dim">JSUTは1,000文、ITAは424文。JKYBの値は、kome-tts が補正辞書の作成に使用していない半分、chibi-tts と mame-tts が全体での結果です。chibi-tts は、chibi-yomi を含む配布版（4ビット）で測定しました。音声の自然性は未評価です。</p>
 <h3 id="speed">応答速度</h3>
 <p>テキストを渡してから、1文すべての音声ができるまでの時間です。短い文なら約0.02秒で応答します。</p>
 <div class="wide"><table class="cmp">
 <tr><td></td><th scope="col">起動</th><th scope="col">短い文<br>（音声約2秒）</th><th scope="col">長い文<br>（音声約9.5秒）</th></tr>
-<tr><th scope="row">kome.min-tts</th><td>9 ms</td><td>16 ms</td><td>71 ms</td></tr>
-<tr><th scope="row">30KB版</th><td>9 ms</td><td>16 ms</td><td>75 ms</td></tr>
-<tr><th scope="row">標準版</th><td>11 ms</td><td>19 ms</td><td>83 ms</td></tr>
+<tr><th scope="row">kome-min.tts</th><td>9 ms</td><td>16 ms</td><td>71 ms</td></tr>
+<tr><th scope="row">kome-30k.tts</th><td>9 ms</td><td>16 ms</td><td>75 ms</td></tr>
+<tr><th scope="row">kome.tts</th><td>11 ms</td><td>19 ms</td><td>83 ms</td></tr>
+<tr><th scope="row">chibi-tts（参考）</th><td>35 ms</td><td>25 ms</td><td>175 ms</td></tr>
 <tr><th scope="row">mame-tts（参考）</th><td>26 ms</td><td>41 ms<br><small>音の出始め 7 ms</small></td><td>179 ms<br><small>音の出始め 9 ms</small></td></tr>
 </table></div>
-<p class="dim">M3 Max搭載のMacで、CPUのみを使用し、41回測定した中央値の目安です。読みとアクセントの処理（短い文で約3 ms）を含みます。起動はモデルの読み込みと展開の時間です。40KB版は未測定です。kome-tts はネイティブ版、mame-tts はNode.js版のため、実行環境が異なります。mame-tts はストリーミングに対応しており、文の途中から再生を始められます。kome-tts は1文ずつ合成します。</p>
-<p>iPhone 15 Proでは、最初の1文が42 msでした（以前の標準版、音響モデル176.2 KBでの測定）。</p>
+<p class="dim">M3 Max搭載のMacで、CPUのみを使用し、41回測定した中央値の目安です。読みとアクセントの処理（短い文で約3 ms）を含みます。起動はモデルの読み込みと展開の時間です。kome-tts はネイティブ版、chibi-tts（4ビット版、読みの処理を含む）と mame-tts はNode.js版のため、実行環境が異なります。mame-tts はストリーミングに対応しており、文の途中から再生を始められます。kome-tts は1文ずつ合成します。</p>
+<p>iPhone 15 Proでは、最初の1文が42 msでした（以前の kome.tts、音響モデル176.2 KBでの測定）。</p>
 
 <h2 id="standalone">辞書内蔵版</h2>
 <p>Linux、Android、WebアプリなどOSの読み取得機能を利用できない環境や、ほかの環境への移植に向けた版です。漢字の読みとアクセントのモデルを内蔵し、JavaScript と WebAssembly だけで動作します。</p>
 <div class="wide"><table class="sum">
-<tr><th scope="row">音響モデル（kome.min-tts）</th><td>15.8 KB</td></tr>
+<tr><th scope="row">音響モデル（kome-min.tts）</th><td>15.8 KB</td></tr>
 <tr><th scope="row">漢字の読みとアクセント（mame-yomi）</th><td>213.1 KB</td></tr>
 <tr><th scope="row">合計</th><td><b>228.9 KB</b></td></tr>
 </table></div>
@@ -301,8 +301,8 @@ afplay out/01.wav</code></pre>
 <li><a href="https://sites.google.com/site/shinnosuketakamichi/publication/jsut">JSUT</a>：読みとアクセントの評価</li>
 <li><a href="https://github.com/mmorise/ita-corpus">ITAコーパス</a>：読みの評価</li>
 <li><a href="https://github.com/sbintuitions/Joyo-Kanji-Yomi-Benchmark">JKYB</a>：漢字の読みの評価と、補正辞書の作成（半分ずつ使用）</li>
-<li><a href="https://ja.wikipedia.org/">日本語版ウィキペディア</a>：補正辞書の作成、アクセント推定モデルと kome.min-tts の学習</li>
-<li><a href="https://github.com/simulacra-inc/chibi-tts/tree/main/src/chibi_tts/corpus">chibi-tts の例文集</a>（CC0）：アクセント推定モデルと kome.min-tts の学習</li>
+<li><a href="https://ja.wikipedia.org/">日本語版ウィキペディア</a>：補正辞書の作成、アクセント推定モデルと音響モデルの学習</li>
+<li><a href="https://github.com/simulacra-inc/chibi-tts/tree/main/src/chibi_tts/corpus">chibi-tts の例文集</a>（CC0）：アクセント推定モデルと音響モデルの学習</li>
 </ul>
 <p>各プロジェクトの開発者に感謝します。詳細なクレジットと変更点は、リポジトリの NOTICE に記載しています。</p>
 </main>

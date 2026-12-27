@@ -23,13 +23,13 @@ def draw():
     o.append('<rect x="6" y="412" width="434" height="250" rx="16" class="f"/>')
     o.append(f'<g transform="translate(378 376) scale(.62)">{FACE_PARTS}</g><text x="262" y="437" class="t">kome-tts</text>')
     for x in (118, 192, 349): o.append(f'<path d="M{x} 404V443" class="a"/><path d="M{x - 5} 442h10l-5 8z" class="h"/>')
-    box(16, 450, 112, 96, "kome.min-tts", "140.5 KB|声 15.8 KB|ほかに30・40KB版", "y", 13.5); box(136, 450, 112, 96, "標準版", "183.7 KB|声 58.9 KB", "w", 15); box(258, 450, 170, 96, "アクセント推定モデル", "113.9 KB|約21万パラメータ", "w", 14)
+    box(16, 450, 112, 96, "kome-min.tts", "140.5 KB|声 15.8 KB|ほかに kome-30k.tts", "y", 13.5); box(136, 450, 112, 96, "kome.tts", "183.7 KB|声 58.9 KB", "w", 15); box(258, 450, 170, 96, "アクセント推定モデル", "113.9 KB|約21万パラメータ", "w", 14)
     box(16, 558, 412, 90, "漢字の読み", "10.8 KB|補正辞書のみ（OS標準の辞書機能を利用）", "w")
     return "".join(o)
 STYLE = '''.b{fill:#fff;stroke:#b9c9c0;stroke-width:1.5}.b.w{stroke:none}.b.y{fill:#f2c14e;stroke:none}.f{fill:#1d4a35}
 text{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;text-anchor:middle;fill:#1c2420}.n{font-weight:700}.s{font-size:11.5px;fill:#54625a}.z{font-size:14px;font-weight:700;fill:#1b6b48}.z.y{fill:#1c2420}.s.y{fill:#3c3110}.k{font-size:14px;font-weight:700;fill:#1b6b48}.l{font-size:12px;fill:#54625a}.t{font-size:19px;font-weight:700;fill:#fff}
 .a{fill:none;stroke:#5c8a73;stroke-width:2}.h{fill:#5c8a73}.f~.a{stroke:#a9cdb9}.f~.h{fill:#a9cdb9}.f~.l{fill:#d6e7dd}''' + FACE_STYLE + '.mouth{display:none}'
-ALT = "系譜図：Irodori-TTS の合成音声と tiny-voca の波形生成方式から chibi-tts。chibi-tts からの知識蒸留で mame-tts と、kome-tts の4サイズの音響モデル。音響モデルの構造は mame-tts から。アクセントは Haqumei、chibi-yomi、kome-tts のアクセント推定モデルの順。漢字の読みはOS標準の辞書機能。サイズは Irodori-TTS 約3.5 GB、tiny-voca 18 MB、chibi-tts 3.1 MB、mame-tts 約634 KB、kome-tts 標準版 183.7 KB、kome.min-tts 140.5 KB。"
+ALT = "系譜図：Irodori-TTS の合成音声と tiny-voca の波形生成方式から chibi-tts。chibi-tts からの知識蒸留で mame-tts と、kome-tts の3サイズの音響モデル。音響モデルの構造は mame-tts から。アクセントは Haqumei、chibi-yomi、kome-tts のアクセント推定モデルの順。漢字の読みはOS標準の辞書機能。サイズは Irodori-TTS 約3.5 GB、tiny-voca 18 MB、chibi-tts 3.1 MB、mame-tts 約634 KB、kome.tts 183.7 KB、kome-min.tts 140.5 KB。"
 def svg(): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 446 672" role="img" aria-label="{ALT}"><style>{STYLE}</style><rect width="446" height="672" rx="14" fill="#f4f8f5"/>{draw()}</svg>'
 if __name__ == "__main__":
     import sys; open(sys.argv[1], "w").write(svg())

@@ -17,7 +17,7 @@ kome.say("東雲さんです。", { reading: "シノノメサンデ'ス" });    
 
 | ファイル | 内容 | サイズ |
 |---|---|---:|
-| `voice-16kb.lzma` | 音響モデル（kome.min-tts） | 15.8 KB |
+| `voice-16kb.lzma` | 音響モデル（kome-min.tts） | 15.8 KB |
 | `mame-yomi.lzma` | 漢字の読みとアクセント（mame-tts のモデルを可逆圧縮） | 213.1 KB |
 | `words.lzma` | 英単語の読み（chibi-yomi の words.tsv を可逆圧縮）。不要なら `load({ words: null })` | 54.4 KB |
 | `kome.wasm` | 音声合成エンジン。ソースは `wasm/` | 463 KB |
