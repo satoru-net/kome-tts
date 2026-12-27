@@ -18,7 +18,8 @@ sizes = "".join(f'<tr><th scope="row">{n}</th><td>{b / 1000:.1f} KB</td><td>{(b 
 W = H + "/../../web/"
 js, mini = open(W + "try.js").read(), open(W + "mini.js").read()
 wasm = open(W + "target/wasm32-unknown-unknown/release/kome_web.wasm", "rb").read()
-ver = hashlib.sha256((js + mini + svg()).encode() + wasm).hexdigest()[:8]
+voices = b"".join(open(f"{OUT}/voice-{v}.lzma", "rb").read() for v, *_ in V if v != "standard")     # the standard one is inside the wasm
+ver = hashlib.sha256((js + mini + svg()).encode() + wasm + voices).hexdigest()[:8]
 assert js.count("./mini.js") == 1 and js.count("fetch(f)") == 1
 open(OUT + "/try.js", "w").write(js.replace("./mini.js", f"./mini.js?v={ver}").replace("fetch(f)", f'fetch(f + "?v={ver}")'))
 open(OUT + "/mini.js", "w").write(mini)
