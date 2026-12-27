@@ -1,5 +1,6 @@
 // Compares the voices. Every sound is made here, in the browser, when a button is pressed.
 import { open } from "./mini.js";
+import { picture } from "./faces.js";
 const $ = id => document.getElementById(id), rows = [...document.querySelectorAll("[data-voice]")], chips = [...document.querySelectorAll(".chips button")];
 const FILES = [["kome.wasm", 1.0], ["chibi-yomi-int4.gguf", 6.8]];
 // how to speak: in percent, 100 is the voice as it is; gap in seconds
@@ -308,12 +309,13 @@ function draw() {
   if (p && !audio.paused && at > 0) { const k = Math.floor(at * p.length); for (let j = Math.max(0, k - 600); j < Math.min(p.length, k + 600); j += 5) m = Math.max(m, Math.abs(p[j])); }
   m = Math.min(1, m * 1.3).toFixed(2);
   $("kome").style.setProperty("--m", m);
+  tile?.style.setProperty("--m", m);
   for (const b of rows) b.style.setProperty("--m", b.dataset.voice === voice ? m : 0);   // the grain on the chosen button talks too
   wave.setAttribute("aria-valuenow", Math.round(at * 100));
 }
 const place = () => shown && audio.src === shown.url && audio.duration > 0 ? Math.min(1, audio.currentTime / audio.duration) : 0;
 /** The word being spoken gets a background: in a copy of the text that lies behind the field. */
-let marked = null;
+let marked = null, tile = null;
 function mark() {
   const on = shown && !audio.paused && audio.src === shown.url, t = audio.currentTime * 24000, w = on ? shown.words.filter(w => w.from <= t).pop() ?? null : null;
   if (w === marked) return;
@@ -376,13 +378,50 @@ $("all").onclick = () => { round = rows.map(b => b.dataset.voice); queue = [...r
 $("loop").onclick = () => { loop = !loop; $("loop").setAttribute("aria-pressed", loop); say(loop ? "ループ再生：オン（停止するまで繰り返します）" : "ループ再生：オフ"); };
 
 // ---- presets and settings
+let later = 0;
 const dials = [...document.querySelectorAll("#tune input[type=range]")];
 const list = () => [...PRESETS, ...own], chosen = () => list().find(p => same(p.set, set));
 try { own = (JSON.parse(localStorage.getItem("kome-tts-presets")) ?? []).map(p => ({ name: String(p.name), set: { ...PLAIN, ...p.set } })).filter(p => dials.every(d => p.set[d.dataset.set] >= +d.min && p.set[d.dataset.set] <= +d.max)); } catch { own = []; }
 function options() {
   const group = (name, l, from) => { const g = document.createElement("optgroup"); g.label = name; l.forEach((p, i) => g.append(new Option(p.name, from + i))); return g; };
   $("preset").replaceChildren(...Object.keys(GROUPS).map(g => group(g, PRESETS.filter(p => p.group === g), PRESETS.findIndex(p => p.group === g))), ...own.length ? [group("保存した設定", own, PRESETS.length)] : [], new Option("調整中", "", false, false));
+  // the same as pictures: a press plays it, another one stops it
+  const part = (name, l, mine) => {
+    const box = document.createElement("div"), h = document.createElement("h3");
+    h.textContent = name;
+    box.className = "tiles";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", name);
+    box.append(...l.map((p, i) => {
+      const b = document.createElement("button"), n = document.createElement("span");
+      b.type = "button";
+      b.innerHTML = picture(p.name, mine ? i : -1);
+      n.textContent = p.name.replace(/(.)(（|低い声$|ロボット$)/, "$1\n$2");
+      b.append(n);
+      b.preset = p;
+      b.onclick = () => {
+        if (playing() && chosen() === p) { stop(); say("停止しました。"); return; }
+        clearTimeout(later);
+        queue = []; round = null;
+        set = { ...p.set };
+        show();
+        play();
+      };
+      return b;
+    }));
+    return [h, box];
+  };
+  $("gallery").replaceChildren(...Object.keys(GROUPS).flatMap(g => part(g, PRESETS.filter(p => p.group === g))), ...own.length ? part("保存した設定", own, true) : []);
 }
+/** The presets as a list or as pictures. */
+function view(v, keep) {
+  $("gallery").hidden = v !== "icons";
+  $("preset").hidden = v === "icons";
+  for (const b of document.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", b.dataset.view === v);
+  if (keep) try { localStorage.setItem("kome-tts-view", v); } catch { /* for this visit only */ }
+}
+for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => view(b.dataset.view, true);
+{ let v; try { v = localStorage.getItem("kome-tts-view"); } catch { /* the list */ } view(v === "icons" ? v : "list"); }
 function show() {
   for (const d of dials) { const v = set[d.dataset.set]; d.value = v; $(d.id + "-v").textContent = d.dataset.set === "gap" ? v.toFixed(1) + "秒" : v + "%"; }
   $("flat").checked = set.flat;
@@ -392,8 +431,10 @@ function show() {
   $("preset").lastElementChild.hidden = !!c;
   $("remove").hidden = !own.includes(c);
   $("plain").disabled = same(set, PLAIN);
+  tile?.style.setProperty("--m", 0);
+  tile = null;
+  for (const b of $("gallery").querySelectorAll("button")) { const on = b.preset === c; b.setAttribute("aria-pressed", on); if (on) tile = b; }
 }
-let later = 0;
 /** New settings: what is sounding goes on in the new way from the same place. */
 function change(s, wait = 0) {
   set = { ...PLAIN, ...s };

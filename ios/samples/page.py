@@ -19,9 +19,11 @@ W = H + "/../../web/"
 js, mini = open(W + "try.js").read(), open(W + "mini.js").read()
 wasm = open(W + "target/wasm32-unknown-unknown/release/kome_web.wasm", "rb").read()
 voices = b"".join(open(f"{OUT}/voice-{v}.lzma", "rb").read() for v, *_ in V if v != "standard")     # the standard one is inside the wasm
-ver = hashlib.sha256((js + mini + svg()).encode() + wasm + voices).hexdigest()[:8]
+faces = open(W + "faces.js").read()
+ver = hashlib.sha256((js + faces + mini + svg()).encode() + wasm + voices).hexdigest()[:8]
 assert js.count("./mini.js") == 1 and js.count("fetch(f)") == 1
-open(OUT + "/try.js", "w").write(js.replace("./mini.js", f"./mini.js?v={ver}").replace("fetch(f)", f'fetch(f + "?v={ver}")'))
+open(OUT + "/faces.js", "w").write(faces)
+open(OUT + "/try.js", "w").write(js.replace("./mini.js", f"./mini.js?v={ver}").replace("./faces.js", f"./faces.js?v={ver}").replace("fetch(f)", f'fetch(f + "?v={ver}")'))
 open(OUT + "/mini.js", "w").write(mini)
 open(OUT + "/lamejs.js", "w").write(open(W + "lamejs/lamejs.js").read())
 open(OUT + "/lineage.svg", "w").write(svg())
@@ -132,9 +134,24 @@ button,select{{font:inherit;cursor:pointer}}
 #tune button{{min-height:40px;padding:0 14px;font-size:15px;color:#fff;background:transparent;border:1px solid #7fa28f;border-radius:8px}}
 #tune button:disabled{{opacity:.45;cursor:default}}
 #keep-name{{flex:1 1 9em;min-width:0;min-height:40px;padding:0 12px;font:inherit;font-size:16px;color:#16241c;background:#fff;border:0;border-radius:8px}}
-@media (max-width:480px){{.dial{{grid-template-columns:7.2em minmax(0,1fr) 3.2em;gap:6px}}.dial label{{font-size:14px!important}}.dial span{{display:none}}.bar .speed{{flex:1 1 100%}}.bar .speed #preset{{flex:1;width:auto}}.bar #go{{flex:1 1 0;min-width:0}}.bar #all{{flex:0 0 auto}}.bar #adjust,.bar .split{{flex:1 1 40%}}.bar #save{{padding:0 6px}}}}
-.tool .bar{{gap:8px}}.bar button{{padding:0 12px;white-space:nowrap}}.bar #go{{min-width:112px}}.bar #preset{{width:132px}}
+@media (max-width:480px){{.dial{{grid-template-columns:7.2em minmax(0,1fr) 3.2em;gap:6px}}.dial label{{font-size:14px!important}}.dial span{{display:none}}.bar #go{{flex:1 1 0;min-width:0}}.bar #all{{flex:0 0 auto}}.bar #adjust,.bar .split{{flex:1 1 40%}}.bar #save{{padding:0 6px}}}}
+.tool .bar{{gap:8px}}.bar button{{padding:0 12px;white-space:nowrap}}.bar #go{{min-width:112px}}
 .bar #loop{{flex:none!important;width:46px;padding:0;display:grid;place-items:center}}.bar #loop[aria-pressed=true]{{color:#1d4a35;background:#f2c14e;border-color:#f2c14e}}
+.pre{{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:18px 0 8px}}.pre h2{{margin:0}}
+.seg{{display:flex;border:1px solid #7fa28f;border-radius:8px;overflow:hidden}}
+.seg button{{min-height:40px;padding:0 14px;font:inherit;font-size:15px;color:#fff;background:transparent;border:0;cursor:pointer}}
+.seg button[aria-pressed=true]{{color:#1d4a35;background:#fff}}
+#preset{{display:block;width:100%;max-width:340px;min-height:46px;padding:0 10px;font:inherit;font-size:16px;color:#fff;background:#1d4a35;border:1px solid #7fa28f;border-radius:8px}}
+#preset[hidden],#gallery[hidden]{{display:none}}
+#gallery h3{{margin:12px 0 6px;font-size:14px;font-weight:400;color:#c3d7cb}}#gallery h3:first-child{{margin-top:0}}
+.tiles{{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}}
+.tiles button{{--m:0;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:10px 2px 8px;font:inherit;color:#fff;background:#275b43;border:2px solid transparent;border-radius:8px;cursor:pointer}}
+.tiles svg{{height:78px;overflow:visible;transform-origin:50% 100%;transform:translateY(calc(var(--m)*-4px)) scale(calc(1 - var(--m)*.03),calc(1 + var(--m)*.05))}}
+.tiles span{{font-size:13px;line-height:1.35;white-space:pre-line;text-align:center}}
+.tiles button[aria-pressed=true]{{color:#1d4a35;border-color:#f2c14e}}
+.tiles button[aria-pressed=true]{{background:#dcefe4}}
+@media (hover:hover){{.tiles button:not([aria-pressed=true]):hover{{border-color:#7fa28f}}}}
+@media (max-width:480px){{.tiles{{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}}.tiles svg{{height:66px}}.tiles span{{font-size:12px;letter-spacing:-.03em}}#preset{{max-width:none}}}}
 .split{{display:flex}}
 .split #save{{flex:1;border-radius:8px 0 0 8px}}
 .bar .split select{{flex:none;width:44px;padding:0 0 0 44px;border-left:0;border-radius:0 8px 8px 0;-webkit-appearance:none;appearance:none;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23fff' d='M0 0h12L6 8z'/%3E%3C/svg%3E") center/12px 8px no-repeat}}
@@ -170,9 +187,11 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <button type="button" data-voice="chibi" data-name="chibi-tts" aria-pressed="false"><b>chibi-tts</b><span>教師モデル 3.1 MB</span></button>
 <button type="button" data-voice="mame" data-name="mame-tts" aria-pressed="false"><b>mame-tts</b><span>音響モデル 202 KB</span></button>
 </div>
+<div class="pre"><h2 id="ps">プリセット</h2><div class="seg" role="group" aria-label="プリセットの表示"><button type="button" data-view="list" aria-pressed="true">リスト</button><button type="button" data-view="icons" aria-pressed="false">アイコン</button></div></div>
+<select id="preset" aria-labelledby="ps"></select>
+<div id="gallery" hidden></div>
 <canvas id="wave" height="72" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
 <div class="bar"><button id="go" type="button">再生</button><button id="all" type="button">すべて順に再生</button><button id="loop" type="button" aria-pressed="false" aria-label="ループ再生" title="ループ再生"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
-<label class="speed">プリセット <select id="preset"></select></label>
 <button id="adjust" type="button" aria-expanded="false" aria-controls="tune">声を調整</button>
 <span class="split"><button id="save" type="button">WAVで保存</button><select id="kind" aria-label="保存する形式" title="保存する形式"><option value="wav">WAV</option><option value="mp3">MP3</option></select></span></div>
 <div id="tune" role="group" aria-label="声の調整" hidden>
@@ -205,7 +224,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 </div>
 </div></header>
 <main>
-<p class="dim">音声はすべて、ボタンを押したときにブラウザ内で合成しています。テキストは外部に送信しません。再生中に別のサイズやプリセットを選んだり、声を調整したりすると、同じ位置から切り替わります。読み上げ中の語には、背景色が付きます。「ささやき」は kome-tts の音声だけに効きます。保存した設定は、このブラウザの中だけに残ります。米粒の面積は、音響モデルのサイズに比例しています。mame-tts と chibi-tts は、各プロジェクトが公開しているエンジンとモデルを、選択したときに追加で読み込みます（約0.7 MBと約3.8 MB）。音声は、すべて共通の mio です。聞き比べやすいよう、mame-tts は音量のみ1.6倍に上げています。Irodori-TTS は約3.5 GBあるため、このページでは動作しません。ブラウザからはOSの読み取得機能を利用できないため、このデモでは読みとアクセントの推定に chibi-yomi（6.8MB）を使用しています（形容詞「いい」のアクセントのみ補正）。</p>
+<p class="dim">音声はすべて、ボタンを押したときにブラウザ内で合成しています。テキストは外部に送信しません。プリセットは、リストとアイコンの一覧を切り替えられます。アイコンは、押すとその声で再生し、もう一度押すと止まります。再生中に別のサイズを選んだり、声を調整したりすると、同じ位置から切り替わります。読み上げ中の語には、背景色が付きます。「ささやき」は kome-tts の音声だけに効きます。保存した設定は、このブラウザの中だけに残ります。米粒の面積は、音響モデルのサイズに比例しています。mame-tts と chibi-tts は、各プロジェクトが公開しているエンジンとモデルを、選択したときに追加で読み込みます（約0.7 MBと約3.8 MB）。音声は、すべて共通の mio です。聞き比べやすいよう、mame-tts は音量のみ1.6倍に上げています。Irodori-TTS は約3.5 GBあるため、このページでは動作しません。ブラウザからはOSの読み取得機能を利用できないため、このデモでは読みとアクセントの推定に chibi-yomi（6.8MB）を使用しています（形容詞「いい」のアクセントのみ補正）。</p>
 
 <h2>概要</h2>
 <p>漢字の読みにはOS標準の辞書機能を利用し、オフラインで動作します。kome.tts は音質を優先したモデル、<b>kome-min.tts</b> はサイズの限界を検証した最小版です。kome-min.tts は音質がやや劣化しますが、試聴した範囲では、発話内容は問題なく聞き取れます。</p>
