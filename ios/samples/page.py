@@ -132,8 +132,9 @@ button,select{{font:inherit;cursor:pointer}}
 #tune button{{min-height:40px;padding:0 14px;font-size:15px;color:#fff;background:transparent;border:1px solid #7fa28f;border-radius:8px}}
 #tune button:disabled{{opacity:.45;cursor:default}}
 #keep-name{{flex:1 1 9em;min-width:0;min-height:40px;padding:0 12px;font:inherit;font-size:16px;color:#16241c;background:#fff;border:0;border-radius:8px}}
-@media (max-width:480px){{.dial{{grid-template-columns:7.2em minmax(0,1fr) 3.2em;gap:6px}}.dial label{{font-size:14px!important}}.dial span{{display:none}}.bar .speed{{flex:1 1 100%}}.bar .speed #preset{{flex:1;width:auto}}.bar #adjust,.bar .split{{flex:1 1 40%}}.bar #save{{padding:0 6px}}}}
-.bar #preset{{width:144px}}
+@media (max-width:480px){{.dial{{grid-template-columns:7.2em minmax(0,1fr) 3.2em;gap:6px}}.dial label{{font-size:14px!important}}.dial span{{display:none}}.bar .speed{{flex:1 1 100%}}.bar .speed #preset{{flex:1;width:auto}}.bar #go{{flex:1 1 0;min-width:0}}.bar #all{{flex:0 0 auto}}.bar #adjust,.bar .split{{flex:1 1 40%}}.bar #save{{padding:0 6px}}}}
+.tool .bar{{gap:8px}}.bar button{{padding:0 12px;white-space:nowrap}}.bar #go{{min-width:112px}}.bar #preset{{width:132px}}
+.bar #loop{{flex:none!important;width:46px;padding:0;display:grid;place-items:center}}.bar #loop[aria-pressed=true]{{color:#1d4a35;background:#f2c14e;border-color:#f2c14e}}
 .split{{display:flex}}
 .split #save{{flex:1;border-radius:8px 0 0 8px}}
 .bar .split select{{flex:none;width:44px;padding:0 0 0 44px;border-left:0;border-radius:0 8px 8px 0;-webkit-appearance:none;appearance:none;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23fff' d='M0 0h12L6 8z'/%3E%3C/svg%3E") center/12px 8px no-repeat}}
@@ -170,7 +171,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 <button type="button" data-voice="mame" data-name="mame-tts" aria-pressed="false"><b>mame-tts</b><span>音響モデル 202 KB</span></button>
 </div>
 <canvas id="wave" height="72" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
-<div class="bar"><button id="go" type="button">再生</button><button id="all" type="button">すべて順に再生</button>
+<div class="bar"><button id="go" type="button">再生</button><button id="all" type="button">すべて順に再生</button><button id="loop" type="button" aria-pressed="false" aria-label="ループ再生" title="ループ再生"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
 <label class="speed">プリセット <select id="preset"></select></label>
 <button id="adjust" type="button" aria-expanded="false" aria-controls="tune">声を調整</button>
 <span class="split"><button id="save" type="button">WAVで保存</button><select id="kind" aria-label="保存する形式" title="保存する形式"><option value="wav">WAV</option><option value="mp3">MP3</option></select></span></div>

@@ -12,7 +12,7 @@ const GROUPS = {
   },
   "人物": {
     "眠そう": { speed: 62, volume: 80, pitch: 88, accent: 45, gap: 1 }, "おばあさん": { speed: 68, pitch: 90, accent: 90, timbre: 95, gap: .9, whisper: 35, shake: 65 },
-    "泣きそうな声": { speed: 84, pitch: 132, accent: 55, timbre: 106, gap: .6, whisper: 30, shake: 100 }, "酔っぱらい": { speed: 70, pitch: 85, accent: 150, timbre: 90, gap: .6, wobble: 75 },
+    "酔っぱらい": { speed: 70, pitch: 85, accent: 150, timbre: 90, gap: .6, wobble: 75 },
     "大男": { speed: 80, volume: 120, pitch: 58, timbre: 75, gap: .5 }, "犯罪者風（低い声）": { pitch: 64, accent: 70, timbre: 73, gap: .3, mask: 65 },
     "犯罪者風（高い声）": { speed: 105, pitch: 160, accent: 70, timbre: 126, gap: .3, mask: 60 }, "大勢の声": { speed: 88, gap: .5, low: 45, crowd: 100, reverb: 20 },
   },
@@ -23,18 +23,17 @@ const GROUPS = {
     "小人": { speed: 125, pitch: 150, accent: 120, timbre: 135 },
     "幽霊": { speed: 60, pitch: 118, accent: 35, timbre: 94, gap: 1.2, reverb: 90, whisper: 70, shake: 35 },
     "ゾンビ": { speed: 55, volume: 120, pitch: 56, accent: 30, timbre: 78, gap: 1, whisper: 30, wobble: 35, rough: 40 },
-    "のろいの声": { speed: 65, pitch: 70, accent: 25, timbre: 88, gap: .8, reverb: 35, low: 60, crowd: 70, whisper: 65 },
   },
   "機械": {
     "ロボット": { speed: 95, pitch: 90, timbre: 92, gap: .3, flat: true, mask: 45 }, "壊れたロボット": { speed: 80, pitch: 80, gap: .5, flat: true, mask: 90, rough: 50, wobble: 65 },
     "人工知能": { speed: 102, pitch: 112, accent: 35, timbre: 95, gap: .4, crowd: 55, echo: 15, reverb: 30 }, "宇宙人": { speed: 110, pitch: 165, timbre: 82, flat: true, shake: 70 },
   },
   "場所・音": {
-    "電話": { phone: 75 }, "無線": { speed: 118, accent: 80, gap: .3, phone: 90, rough: 70, noise: 35 }, "古いラジオ": { speed: 90, pitch: 92, accent: 115, gap: .4, phone: 65, noise: 75, wobble: 30 },
+    "電話": { phone: 75 }, "古いラジオ": { speed: 90, pitch: 92, accent: 115, gap: .4, phone: 65, noise: 75, wobble: 30 },
     "メガホン": { volume: 150, pitch: 115, accent: 130, phone: 80, rough: 100, echo: 20 }, "館内放送": { speed: 84, pitch: 106, gap: .9, phone: 50, reverb: 50, echo: 30 },
-    "お風呂": { accent: 115, gap: .5, reverb: 60 }, "大聖堂": { speed: 85, gap: 1.2, reverb: 100 }, "洞窟": { speed: 88, gap: 1, reverb: 65, echo: 50, muffle: 25 },
+    "大聖堂": { speed: 85, gap: 1.2, reverb: 100 }, 
     "やまびこ": { speed: 85, volume: 120, pitch: 108, accent: 125, gap: 1.6, reverb: 10, echo: 95 },
-    "水の中": { speed: 85, muffle: 68, wobble: 55, reverb: 25 }, "隣の部屋": { muffle: 58, reverb: 15 }, "夢の中": { speed: 78, pitch: 106, gap: .8, crowd: 80, reverb: 60, wobble: 50, muffle: 25 },
+    "水の中": { speed: 85, muffle: 68, wobble: 55, reverb: 25 }, 
   },
 };
 const PRESETS = Object.entries(GROUPS).flatMap(([group, l]) => Object.entries(l).map(([name, s]) => ({ group, name, set: { ...PLAIN, ...s } })));
@@ -42,7 +41,7 @@ let set = { ...PLAIN }, own = [];
 const same = (a, b) => Object.keys(PLAIN).every(k => a[k] === b[k]), semitones = p => 12 * Math.log2(p / 100);
 const how = s => ({ speed: s.speed / 100, pitch: semitones(s.pitch), accent: s.flat ? 0 : s.accent / 100, timbre: semitones(s.timbre), volume: s.volume / 100, whisper: s.whisper / 100 });
 const audio = new Audio(), wave = $("wave"), made = new Map();
-let engine, reader, voice = "16kb", shown = null, busy = false, turn = 0, queue = [];
+let engine, reader, voice = "16kb", shown = null, busy = false, turn = 0, queue = [], round = null, loop = false;
 
 const bytes = async (f, seen) => {
   const r = await fetch(f);
@@ -328,7 +327,7 @@ let frame = 0;
 const run = () => { draw(); frame = audio.paused ? 0 : requestAnimationFrame(run); };
 function face() { $("go").textContent = playing() ? "停止" : "再生"; }
 function choose(v) { voice = v; for (const b of rows) b.setAttribute("aria-pressed", b.dataset.voice === v); }
-function stop() { turn++; busy = false; queue = []; audio.pause(); face(); }
+function stop() { turn++; busy = false; queue = []; round = null; audio.pause(); face(); }
 
 /** Plays the chosen voice from a place between 0 and 1; "here": where the present sound is when the new one is ready. */
 async function play(from = 0) {
@@ -362,9 +361,10 @@ async function play(from = 0) {
   }
   face();
 }
-for (const b of rows) b.onclick = () => { const at = playing() ? place() : 0; queue = []; choose(b.dataset.voice); play(at); };
+for (const b of rows) b.onclick = () => { const at = playing() ? place() : 0; queue = []; round = null; choose(b.dataset.voice); play(at); };
 $("go").onclick = () => { if (playing()) { stop(); say("停止しました。"); } else play(place() < .99 ? place() : 0); };
-$("all").onclick = () => { queue = rows.map(b => b.dataset.voice); choose(queue.shift()); play(); };
+$("all").onclick = () => { round = rows.map(b => b.dataset.voice); queue = [...round]; choose(queue.shift()); play(); };
+$("loop").onclick = () => { loop = !loop; $("loop").setAttribute("aria-pressed", loop); say(loop ? "ループ再生：オン（停止するまで繰り返します）" : "ループ再生：オフ"); };
 
 // ---- presets and settings
 const dials = [...document.querySelectorAll("#tune input[type=range]")];
@@ -434,6 +434,15 @@ audio.onended = () => {
   if (audio.src === SILENT) return;
   if (queue.length) { choose(queue.shift()); play(); return; }
   audio.currentTime = 0;
+  if (loop) {
+    // from the beginning again, after the pause that is between two sentences
+    const mine = turn;
+    busy = true;
+    face();
+    setTimeout(() => { if (mine !== turn) return; if (round) { queue = [...round]; choose(queue.shift()); } play(); }, Math.max(.3, set.gap) * 1000);
+    return;
+  }
+  round = null;
   say(`${button(voice).dataset.name}の再生が終わりました。`);
   face();
 };

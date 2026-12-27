@@ -104,8 +104,9 @@ button,select{font:inherit;cursor:pointer}
 #tune button{min-height:40px;padding:0 14px;font-size:15px;color:#fff;background:transparent;border:1px solid #7fa28f;border-radius:8px}
 #tune button:disabled{opacity:.45;cursor:default}
 #keep-name{flex:1 1 9em;min-width:0;min-height:40px;padding:0 12px;font:inherit;font-size:16px;color:#16241c;background:#fff;border:0;border-radius:8px}
-@media (max-width:480px){.dial{grid-template-columns:7.2em minmax(0,1fr) 3.2em;gap:6px}.dial label{font-size:14px!important}.dial span{display:none}.bar .speed{flex:1 1 100%}.bar .speed #preset{flex:1;width:auto}.bar #adjust,.bar .split{flex:1 1 40%}.bar #save{padding:0 6px}}
-.bar #preset{width:144px}
+@media (max-width:480px){.dial{grid-template-columns:7.2em minmax(0,1fr) 3.2em;gap:6px}.dial label{font-size:14px!important}.dial span{display:none}.bar .speed{flex:1 1 100%}.bar .speed #preset{flex:1;width:auto}.bar #go{flex:1 1 0;min-width:0}.bar #all{flex:0 0 auto}.bar #adjust,.bar .split{flex:1 1 40%}.bar #save{padding:0 6px}}
+.tool .bar{gap:8px}.bar button{padding:0 12px;white-space:nowrap}.bar #go{min-width:112px}.bar #preset{width:132px}
+.bar #loop{flex:none!important;width:46px;padding:0;display:grid;place-items:center}.bar #loop[aria-pressed=true]{color:#1d4a35;background:#f2c14e;border-color:#f2c14e}
 .split{display:flex}
 .split #save{flex:1;border-radius:8px 0 0 8px}
 .bar .split select{flex:none;width:44px;padding:0 0 0 44px;border-left:0;border-radius:0 8px 8px 0;-webkit-appearance:none;appearance:none;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23fff' d='M0 0h12L6 8z'/%3E%3C/svg%3E") center/12px 8px no-repeat}
@@ -152,7 +153,7 @@ ul li,.steps li{padding:3px 0;border:0}
 <button type="button" data-voice="mame" data-name="mame-tts" aria-pressed="false"><b>mame-tts</b><span>音響モデル 202 KB</span></button>
 </div>
 <canvas id="wave" height="72" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
-<div class="bar"><button id="go" type="button">再生</button><button id="all" type="button">すべて順に再生</button>
+<div class="bar"><button id="go" type="button">再生</button><button id="all" type="button">すべて順に再生</button><button id="loop" type="button" aria-pressed="false" aria-label="ループ再生" title="ループ再生"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
 <label class="speed">プリセット <select id="preset"></select></label>
 <button id="adjust" type="button" aria-expanded="false" aria-controls="tune">声を調整</button>
 <span class="split"><button id="save" type="button">WAVで保存</button><select id="kind" aria-label="保存する形式" title="保存する形式"><option value="wav">WAV</option><option value="mp3">MP3</option></select></span></div>
@@ -215,7 +216,7 @@ ul li,.steps li{padding:3px 0;border:0}
 
 <h2 id="compare">コンセプト：軽量化の系譜</h2>
 <p>kome-tts は、日本語TTSの軽量化を受け継いだプロジェクトです。</p>
-<img class="tree" src="lineage.svg?v=3cb20707" width="446" height="672" alt="系譜図：Irodori-TTS の合成音声と tiny-voca の波形生成方式から chibi-tts。chibi-tts からの知識蒸留で mame-tts と、kome-tts の3サイズの音響モデル。音響モデルの構造は mame-tts から。アクセントは Haqumei、chibi-yomi、kome-tts のアクセント推定モデルの順。漢字の読みはOS標準の辞書機能。サイズは Irodori-TTS 約3.5 GB、tiny-voca 18 MB、chibi-tts 3.1 MB、mame-tts 約634 KB、kome.tts 183.7 KB、kome-min.tts 140.5 KB。">
+<img class="tree" src="lineage.svg?v=60af65a3" width="446" height="672" alt="系譜図：Irodori-TTS の合成音声と tiny-voca の波形生成方式から chibi-tts。chibi-tts からの知識蒸留で mame-tts と、kome-tts の3サイズの音響モデル。音響モデルの構造は mame-tts から。アクセントは Haqumei、chibi-yomi、kome-tts のアクセント推定モデルの順。漢字の読みはOS標準の辞書機能。サイズは Irodori-TTS 約3.5 GB、tiny-voca 18 MB、chibi-tts 3.1 MB、mame-tts 約634 KB、kome.tts 183.7 KB、kome-min.tts 140.5 KB。">
 <p class="dim">chibi-tts と chibi-yomi は4ビット版、Haqumei は辞書を含む配布パッケージ（macOS版）のサイズです。mame-tts は英語とランタイムを含みます。kome-tts はデータの合計です。</p>
 <div class="wide"><table class="cmp line">
 <tr><td></td><th scope="col">データサイズ</th><th scope="col">パラメータ数</th><th scope="col">読みの<br>文正解率</th><th scope="col">アクセント<br>一致率</th></tr>
@@ -351,6 +352,6 @@ afplay out/01.wav</code></pre>
 </ul>
 <p>各プロジェクトの開発者に感謝します。詳細なクレジットと変更点は、リポジトリの NOTICE に記載しています。</p>
 </main>
-<script type="module" src="try.js?v=3cb20707"></script>
+<script type="module" src="try.js?v=60af65a3"></script>
 </body>
 </html>
