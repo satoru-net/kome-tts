@@ -6,6 +6,8 @@
 
 **[ブラウザで試す](https://git.satoru.net/kome-tts/)** — 入力したテキストをその場で合成し、3つのサイズと、教師モデルの chibi-tts などを聞き比べられます。
 
+**[Macアプリ 軽量TTS-Navi](https://git.satoru.net/kome-tts/app/)** — いろんな軽量TTSの音声合成を試せるアプリです。読みとアクセントのテスト、青空文庫の読み上げ、WAVとMP3での保存に対応しています（無料、4.9 MB）。[ウェブ版](https://tts-navi.satoru.net/)もあります。
+
 [chibi-tts](https://github.com/simulacra-inc/chibi-tts) をベースにした非公式の派生プロジェクトです。音響モデルの構造には [mame-tts](https://github.com/shunmoridev/mame-tts) のものを使用しています。各作者による公式・公認のものではありません。
 
 名称は「米（こめ）」に由来します。Irodori-TTS、chibi-tts と続く軽量化の系譜に連なる、米粒サイズのTTSを目指しています。
@@ -94,7 +96,7 @@ Linux、Android、WebアプリなどOSの読み取得機能を利用できない
 
 ## 使い方
 
-ビルド済みのバイナリは配布していません。Rust（1.95で確認）が必要です。
+Macですぐに使うには、アプリの [軽量TTS-Navi](https://git.satoru.net/kome-tts/app/) をどうぞ。コマンドとiPhone用アプリは、ソースコードからビルドしてください。Rust（1.95で確認）が必要です。
 
 ```sh
 git clone https://git.satoru.net/kome-tts/source/kome-tts.git ~/kome-tts

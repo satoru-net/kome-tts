@@ -1,0 +1,10 @@
+{
+ "version": "0.1.0",
+ "url": "https://git.satoru.net/kome-tts/releases/download/v0.1.0/TTS-Navi-0.1.0.dmg",
+ "sha256": "1269a1ab6469bff67ce088d0f6cd4d0db20dc082d39d38483b74e1edefce4833",
+ "bytes": 2534461,
+ "minimum": "14.0",
+ "notes": [
+  "最初の公開版"
+ ]
+}

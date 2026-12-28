@@ -2,3 +2,6 @@ title = "kome-tts"
 summary = "音響モデル15.8KBから動作する、日本語専用の軽量音声合成（試作版）"
 description = "日本語専用の軽量TTS。漢字の読みはOS標準の辞書機能を利用し、アクセントは独自の軽量モデルで推定。音響モデルは15.8KBから58.9KBの3サイズ。オフラインで動作。"
 license = "Apache License 2.0"
+
+[releases]
+changelog = "docs/releases.md"

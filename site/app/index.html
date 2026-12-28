@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>軽量TTS-Navi（Macアプリ）</title>
+<meta name="description" content="kome-tts、chibi-tts、mame-ttsなど、いろんな軽量TTSの日本語音声合成を試せる無料のMacアプリ。33種類のプリセット、読みとアクセントのテスト、青空文庫の読み上げに対応。">
+<meta property="og:type" content="website"><meta property="og:site_name" content="kome-tts"><meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://git.satoru.net/kome-tts/app/">
+<meta property="og:title" content="軽量TTS-Navi（Macアプリ）">
+<meta property="og:description" content="いろんな軽量TTSで音声合成を試せる、4.9 MBの無料アプリです。">
+<meta property="og:image" content="https://git.satoru.net/kome-tts/app/card.png?v=2e0c2058">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="軽量TTS-Naviの画面">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png?v=2e0c2058">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#1c2420;--dim:#5b6760;--line:#d9e0dc;--link:#1b6b48}
+@media (prefers-color-scheme:dark){:root{--bg:#131816;--ink:#e6ece8;--dim:#9daaa3;--line:#2f3a35;--link:#7fd0a6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+a{color:var(--link)}
+img{display:block;max-width:100%;height:auto}
+header{background:#1d4a35;color:#fff}
+.in{max-width:1000px;margin:0 auto;padding:40px 20px 0}
+.back{font-size:15px;color:#c3d7cb}
+.name{display:flex;align-items:center;gap:18px;margin:20px 0 14px}
+.name img{width:clamp(72px,13vw,112px);flex:none}
+h1{font-size:clamp(27px,6vw,48px);line-height:1.2;margin:0}
+h1 small{display:block;margin-top:8px;font-size:clamp(15px,2.6vw,20px);font-weight:400;color:#c3d7cb}
+.lead{max-width:36em;margin:0 0 20px;color:#dbe8e0}
+.get{display:inline-block;padding:13px 26px;border-radius:8px;background:#f2c14e;color:#1d4a35;font-size:18px;font-weight:600;text-decoration:none}
+.get:hover{background:#ffd36b}
+:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.need{margin:10px 0 28px;font-size:15px;color:#c3d7cb}
+.shot{border-radius:10px;border:1px solid var(--line)}
+header .shot{width:100%;border:0;border-radius:10px 10px 0 0}
+main{max-width:1000px;margin:0 auto;padding:16px 20px 64px}
+section{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center;padding:40px 0;border-bottom:1px solid var(--line)}
+section:nth-of-type(even) .shot{order:-1}section:nth-of-type(even){grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+h2{font-size:23px;line-height:1.45;margin:0 0 10px}
+p{margin:0 0 12px}
+.text{max-width:680px;margin:0 auto}
+.text h2{margin-top:48px}
+ul,ol{margin:0 0 12px;padding-left:1.4em}
+li{padding:3px 0}
+.wide{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-top:1px solid var(--line);font-weight:400}
+th[scope=row]{white-space:nowrap;font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dim{color:var(--dim);font-size:15px}
+code{font-size:13px;overflow-wrap:anywhere}
+@media (max-width:720px){section,section:nth-of-type(even){grid-template-columns:minmax(0,1fr);gap:16px;padding:32px 0}section:nth-of-type(even) .shot{order:0}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<a class="back" href="../">kome-tts のページへ</a>
+<div class="name"><img src="icon.png?v=2e0c2058" width="256" height="256" alt=""><h1>軽量TTS-Navi<small>いろんな軽量TTSで音声合成を試せる　Macアプリ</small></h1></div>
+<p class="lead">文を入れて声を選ぶだけで、いろんな軽量TTSの日本語音声を試せる、無料のMacアプリです。音声はMacの中で作ります。入れた文がサーバーへ送られることはありません。</p>
+<a class="get" href="https://git.satoru.net/kome-tts/releases/download/v0.1.0/TTS-Navi-0.1.0.dmg">ダウンロード（2.5 MB）</a>
+<p class="need">バージョン 0.1.0／macOS 14 以降、Apple シリコン（M1 以降）のMac／Apple の公証済み</p>
+<img class="shot" src="main.webp?v=2e0c2058" width="1800" height="1231" alt="文を入れる欄と、kome-ttsで作った音声の波形が並ぶ画面">
+</div></header>
+<main>
+<section><div><h2>33種類のプリセット</h2><p>魔王、神の声、ロボット、ヒソヒソ声、古いラジオなど。アイコンを選ぶだけで、同じ文がまったく違う声になります。</p></div>
+<img class="shot" loading="lazy" src="preset.webp?v=2e0c2058" width="1800" height="1231" alt="33種類のプリセットのアイコンが並ぶ画面"></section>
+<section><div><h2>TTSの読みを比べる</h2><p>学校、仕事、医療、防災など8分野800文と、アクセント100問のテストが入っています。どのTTSが何を読み間違えたかを、文ごとに見られます。</p></div>
+<img class="shot" loading="lazy" src="score.webp?v=2e0c2058" width="1800" height="1231" alt="7つのTTSの、読み、アクセント、音質、総合点、容量の表"></section>
+<section><div><h2>青空文庫を読み上げ</h2><p>作品を選ぶと、本文を読み込んで、続けて読み上げます。読んでいるところには色が付きます。Wikipediaの記事も読めます。</p></div>
+<img class="shot" loading="lazy" src="book.webp?v=2e0c2058" width="1800" height="1231" alt="太宰治の走れメロスを読み上げている画面"></section>
+
+<div class="text">
+<h2>ほかの機能</h2>
+<ul>
+<li>WAV か MP3 で保存（「ダウンロード」フォルダに入ります）</li>
+<li>話速、高さ、アクセントなどの細かい調整</li>
+<li>止めるまで繰り返すループ再生</li>
+<li>読み間違いの修正（文ごとに、カナで直せます）</li>
+<li>マイクで話した言葉を、選んだ声で言い直す（試作。最初の1回だけ、30 MB の聞き取りデータをダウンロードします）</li>
+</ul>
+
+<h2>使える声</h2>
+<p>kome-ttsの2つは、アプリに入っています。ほかの声は、最初に開いたときに、それぞれの配布元などから自動でダウンロードします（全部で約20 MB）。ほかの声は、それぞれ自分の辞書で読みます。</p>
+<div class="wide"><table>
+<tr><th scope="row">kome-min</th><td>アプリに入っています。読みはmacOSの辞書</td><td class="n">15.8 KB</td></tr>
+<tr><th scope="row">kome-tts</th><td>アプリに入っています。読みはmacOSの辞書</td><td class="n">58.9 KB</td></tr>
+<tr><th scope="row"><a href="https://github.com/sizumita/awa-tts">awa-tts</a></th><td>女声</td><td class="n">2.0 KB＋辞書 6.4 KB</td></tr>
+<tr><th scope="row"><a href="https://github.com/shunmoridev/mame-tts">mame-tts</a></th><td>女声・男声</td><td class="n">202 KB＋辞書 360 KB</td></tr>
+<tr><th scope="row"><a href="https://github.com/simulacra-inc/chibi-tts">chibi-tts</a></th><td>女声・男声</td><td class="n">3.1 MB＋辞書 6.8 MB</td></tr>
+<tr><th scope="row"><a href="https://github.com/ayutaz/sanoTTS-jp">sanoTTS-jp</a></th><td>つくよみちゃん。<a href="#terms">利用条件あり</a></td><td class="n">654 KB＋辞書 13.7 MB</td></tr>
+</table></div>
+<p class="dim">同じ画面の<a href="https://tts-navi.satoru.net/">ウェブ版</a>もあります。ウェブ版のkome-ttsはchibi-yomiで読むので、読みが少し違います。</p>
+
+<h2>インストール</h2>
+<ol>
+<li>上のボタンから、DMGファイルをダウンロードして開きます。</li>
+<li>アプリを「Applications」フォルダへドラッグします。</li>
+<li>「アプリケーション」フォルダから開きます。初めて開くときに確認が出たら、「開く」を押します。</li>
+</ol>
+<p>使うのをやめるときは、アプリをゴミ箱に入れてください。ダウンロードした声と設定は <code>~/Library/WebKit/net.satoru.kome-tts</code> に残っているので、不要ならこのフォルダも消してください。</p>
+
+<h2>通信について</h2>
+<p>入れた文、作った音声、マイクの音は、外へ送りません。インターネットにつなぐのは、声や聞き取りデータのダウンロード、1日1回の新しい版の確認と更新（メニューで止められます）と、青空文庫やWikipediaを使うときだけです。最初に開いたときは、見本として青空文庫の作品も読み込みます。Wikipediaで探した言葉は、Wikipediaに送られます。</p>
+
+<h2>できないこと</h2>
+<ul>
+<li>Intel の Mac では動きません。Windowsやスマホでは、<a href="https://tts-navi.satoru.net/">ウェブ版</a>を使えます。</li>
+<li>漢字の読みやアクセントを間違えることがあります。</li>
+<li>長い作品を、1つの音声ファイルにまとめて保存することはできません。</li>
+</ul>
+
+<h2 id="terms">利用条件</h2>
+<p>アプリは無料です。kome-tts、awa-tts、mame-tts、chibi-tts の声は <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a> です。sanoTTS-jpだけは、別の条件があります。</p>
+<ul>
+<li><b>sanoTTS-jp</b>：フリー素材キャラクター「つくよみちゃん」（© Rei Yumesaki）が無料公開している音声データ「<a href="https://tyc.rei-yumesaki.net/material/corpus/">つくよみちゃんコーパス</a>（CV.夢前黎）」から作られています。公式の製品ではありません。音声を公開するときは「sanoTTS-jp（つくよみちゃん）」と書いてください。人を批判・攻撃する使い方などは禁止されています。アプリの中でも条件を表示します。</li>
+</ul>
+<p>本人になりすますことや、人をだます目的には使わないでください。</p>
+
+<h2>使用しているもの</h2>
+<p>kome-ttsの読みの補正とアクセントは、chibi-yomi、Haqumei、SudachiDict（すべて Apache-2.0）の結果を参考にして作りました。sanoTTS-jpの読みには Open JTalk（修正BSDライセンス）の一部が入っています。聞き取りに chibi-asr（Apache-2.0）、MP3の保存に <a href="https://github.com/zhuker/lamejs">lamejs</a>（LGPL-3.0）を使用しています。作品は<a href="https://www.aozora.gr.jp/">青空文庫</a>から読み込みます。ライセンスの全文は、アプリの中に入っています。</p>
+<p class="dim">SHA-256：<code>1269a1ab6469bff67ce088d0f6cd4d0db20dc082d39d38483b74e1edefce4833</code></p>
+</div>
+</main>
+</body>
+</html>
