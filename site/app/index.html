@@ -7,7 +7,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="kome-tts"><meta property="og:locale" content="ja_JP">
 <meta property="og:url" content="https://git.satoru.net/kome-tts/app/">
 <meta property="og:title" content="軽量TTS-Navi（Macアプリ）">
-<meta property="og:description" content="いろんな軽量TTSで音声合成を試せる、4.9 MBの無料アプリです。">
+<meta property="og:description" content="いろんな軽量TTSで音声合成を試せる、5.0 MBの無料アプリです。">
 <meta property="og:image" content="https://git.satoru.net/kome-tts/app/card.png?v=2e0c2058">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="軽量TTS-Naviの画面">
 <meta name="twitter:card" content="summary_large_image">
@@ -57,14 +57,14 @@ code{font-size:13px;overflow-wrap:anywhere}
 <a class="back" href="../">kome-tts のページへ</a>
 <div class="name"><img src="icon.png?v=2e0c2058" width="256" height="256" alt=""><h1>軽量TTS-Navi<small>いろんな軽量TTSで音声合成を試せる　Macアプリ</small></h1></div>
 <p class="lead">文を入れて声を選ぶだけで、いろんな軽量TTSの日本語音声を試せる、無料のMacアプリです。音声はMacの中で作ります。入れた文がサーバーへ送られることはありません。</p>
-<a class="get" href="https://git.satoru.net/kome-tts/releases/download/v0.1.0/TTS-Navi-0.1.0.dmg">ダウンロード（2.5 MB）</a>
-<p class="need">バージョン 0.1.0／macOS 14 以降、Apple シリコン（M1 以降）のMac／Apple の公証済み</p>
+<a class="get" href="https://git.satoru.net/kome-tts/releases/download/v0.1.1/TTS-Navi-0.1.1.dmg">ダウンロード（2.6 MB）</a>
+<p class="need">バージョン 0.1.1／macOS 14 以降、Apple シリコン（M1 以降）のMac／Apple の公証済み</p>
 <img class="shot" src="main.webp?v=2e0c2058" width="1800" height="1231" alt="文を入れる欄と、kome-ttsで作った音声の波形が並ぶ画面">
 </div></header>
 <main>
 <section><div><h2>33種類のプリセット</h2><p>魔王、神の声、ロボット、ヒソヒソ声、古いラジオなど。アイコンを選ぶだけで、同じ文がまったく違う声になります。</p></div>
 <img class="shot" loading="lazy" src="preset.webp?v=2e0c2058" width="1800" height="1231" alt="33種類のプリセットのアイコンが並ぶ画面"></section>
-<section><div><h2>TTSの読みを比べる</h2><p>学校、仕事、医療、防災など8分野800文と、アクセント100問のテストが入っています。どのTTSが何を読み間違えたかを、文ごとに見られます。</p></div>
+<section><div><h2>TTSの読みを比べる</h2><p>学校、仕事、医療、防災など8分野800文と、アクセント100問のテストが入っています。どのTTSが何を読み間違えたかを、文ごとに見られます。</p><p>自分のモデルも採点できます。chibi-tts形式のsafetensorsやGGUFなどを追加すると、読み、アクセント、声の自然さに点数が付きます。ほかのTTSも、カナの読みのファイルがあれば採点できます。<a href="https://tts-navi.satoru.net/test/howto/">採点のやり方</a></p></div>
 <img class="shot" loading="lazy" src="score.webp?v=2e0c2058" width="1800" height="1231" alt="7つのTTSの、読み、アクセント、音質、総合点、容量の表"></section>
 <section><div><h2>青空文庫を読み上げ</h2><p>作品を選ぶと、本文を読み込んで、続けて読み上げます。読んでいるところには色が付きます。Wikipediaの記事も読めます。</p></div>
 <img class="shot" loading="lazy" src="book.webp?v=2e0c2058" width="1800" height="1231" alt="太宰治の走れメロスを読み上げている画面"></section>
@@ -100,12 +100,13 @@ code{font-size:13px;overflow-wrap:anywhere}
 <p>使うのをやめるときは、アプリをゴミ箱に入れてください。ダウンロードした声と設定は <code>~/Library/WebKit/net.satoru.kome-tts</code> に残っているので、不要ならこのフォルダも消してください。</p>
 
 <h2>通信について</h2>
-<p>入れた文、作った音声、マイクの音は、外へ送りません。インターネットにつなぐのは、声や聞き取りデータのダウンロード、1日1回の新しい版の確認と更新（メニューで止められます）と、青空文庫やWikipediaを使うときだけです。最初に開いたときは、見本として青空文庫の作品も読み込みます。Wikipediaで探した言葉は、Wikipediaに送られます。</p>
+<p>入れた文、作った音声、マイクの音は、外へ送りません。インターネットにつなぐのは、声や聞き取りデータ、採点データのダウンロード、1日1回の新しい版の確認と更新（メニューで止められます）と、青空文庫やWikipediaを使うときだけです。最初に開いたときは、見本として青空文庫の作品も読み込みます。Wikipediaで探した言葉は、Wikipediaに送られます。</p>
 
 <h2>できないこと</h2>
 <ul>
 <li>Intel の Mac では動きません。Windowsやスマホでは、<a href="https://tts-navi.satoru.net/">ウェブ版</a>を使えます。</li>
 <li>漢字の読みやアクセントを間違えることがあります。</li>
+<li>声の自然さの採点では、最初の1回だけ、104 MBのデータをダウンロードします。</li>
 <li>長い作品を、1つの音声ファイルにまとめて保存することはできません。</li>
 </ul>
 
@@ -117,8 +118,8 @@ code{font-size:13px;overflow-wrap:anywhere}
 <p>本人になりすますことや、人をだます目的には使わないでください。</p>
 
 <h2>使用しているもの</h2>
-<p>kome-ttsの読みの補正とアクセントは、chibi-yomi、Haqumei、SudachiDict（すべて Apache-2.0）の結果を参考にして作りました。sanoTTS-jpの読みには Open JTalk（修正BSDライセンス）の一部が入っています。聞き取りに chibi-asr（Apache-2.0）、MP3の保存に <a href="https://github.com/zhuker/lamejs">lamejs</a>（LGPL-3.0）を使用しています。作品は<a href="https://www.aozora.gr.jp/">青空文庫</a>から読み込みます。ライセンスの全文は、アプリの中に入っています。</p>
-<p class="dim">SHA-256：<code>1269a1ab6469bff67ce088d0f6cd4d0db20dc082d39d38483b74e1edefce4833</code></p>
+<p>kome-ttsの読みの補正とアクセントは、chibi-yomi、Haqumei、SudachiDict（すべて Apache-2.0）の結果を参考にして作りました。sanoTTS-jpの読みには Open JTalk（修正BSDライセンス）の一部が入っています。声の自然さの採点に <a href="https://github.com/tarepan/SpeechMOS">UTMOS（SpeechMOS）</a>（MIT）、聞き取りに chibi-asr（Apache-2.0）、MP3の保存に <a href="https://github.com/zhuker/lamejs">lamejs</a>（LGPL-3.0）を使用しています。作品は<a href="https://www.aozora.gr.jp/">青空文庫</a>から読み込みます。ライセンスの全文は、アプリの中に入っています。</p>
+<p class="dim">SHA-256：<code>e1fb386c07e5f77238e22c5ea3794b61da51228e5eb4dc9931dc29264f706b95</code></p>
 </div>
 </main>
 </body>

@@ -105,4 +105,9 @@ https://github.com/WorksApplications/SudachiDict). Neither is in the app.
 The Mac app TTS-Navi shows its page from files of its own; its tests and scores of the voices were made here. The scores of sound were made with
 Whisper large-v3-turbo (OpenAI, MIT) and UTMOS (SaruLab, MIT; by SpeechMOS, MIT), which are not in the app.
 
+UTMOS22 strong, of the UTMOS system by SaruLab (University of Tokyo; Saeki et al. 2022, MIT, https://github.com/sarulab-speech/UTMOS22), in the inference form of
+SpeechMOS, Copyright (c) 2023 tarepan (MIT, https://github.com/tarepan/SpeechMOS; its wav2vec 2.0 comes from fairseq, Copyright (c) Facebook, Inc. and its
+affiliates, MIT): native/src/natural.rs is a port to Rust, and utmos22-strong-int8.bin holds its weights, brought to 8 bits here. The Mac app fetches that file
+when a voice is first scored for naturalness. The words of the MIT License are in native/vendor/sanotts-jp/LICENSE.
+
 The sentences used to make and test the corrections (Japanese Wikipedia; for the Mac app also Tatoeba, CC BY 2.0 FR, https://tatoeba.org, and the ruby of Aozora Bunko; for the tests JSUT, the ITA corpus, JKYB, Common Voice) are not included.

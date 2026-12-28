@@ -232,7 +232,7 @@ ul li,.steps li{{padding:3px 0;border:0}}
 
 <h2 id="app">アプリとウェブ版「軽量TTS-Navi」</h2>
 <p><a href="app/"><img src="app/card.png?v=2e0c2058" width="1200" height="630" alt="軽量TTS-Navi。いろんな軽量TTSで音声合成を試せる" style="display:block;width:100%;height:auto;border-radius:10px"></a></p>
-<p>kome-ttsとほかの軽量TTSを、同じ文で聞き比べられます。<a href="app/">Macアプリ</a>（無料、4.9 MB、macOS 14 以降、Apple シリコン）と、<a href="https://tts-navi.satoru.net/">ウェブ版</a>があります。</p>
+<p>kome-ttsとほかの軽量TTSを、同じ文で聞き比べられます。<a href="app/">Macアプリ</a>（無料、5.0 MB、macOS 14 以降、Apple シリコン）と、<a href="https://tts-navi.satoru.net/">ウェブ版</a>があります。</p>
 
 <h2 id="size">モデルのサイズ</h2>
 <div class="wide"><table class="cmp">
