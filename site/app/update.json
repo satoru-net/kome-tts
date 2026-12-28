@@ -1,13 +1,12 @@
 {
- "version": "0.1.1",
- "url": "https://git.satoru.net/kome-tts/releases/download/v0.1.1/TTS-Navi-0.1.1.dmg",
- "sha256": "e1fb386c07e5f77238e22c5ea3794b61da51228e5eb4dc9931dc29264f706b95",
- "bytes": 2571231,
+ "version": "0.1.2",
+ "url": "https://git.satoru.net/kome-tts/releases/download/v0.1.2/TTS-Navi-0.1.2.dmg",
+ "sha256": "4d0f832887d9ef2c626b89854d22ebb5d7201309e672dc8cc140488b6dd66208",
+ "bytes": 2575355,
  "minimum": "14.0",
  "notes": [
-  "自分のモデルや、ほかのTTSの読みを採点できるようになりました",
-  "chibi-tts形式のsafetensorsとGGUFなどを追加できます",
-  "声の自然さを、Macの中で採点できます",
-  "採点のやり方のページを追加しました"
+  "「点数の比較表」が「軽量TTSスコアランキング」になり、説明を短くしました",
+  "分野別テストのメニューを整理しました。採点のページは、声モデルの「自分のモデル」から開けます",
+  "AIを使って自分のTTSを確かめる方法と、コピーして使える指示文を追加しました"
  ]
 }
